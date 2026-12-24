@@ -29,9 +29,9 @@ function writeJson(key, value) {
 export const storage = {
   getTheme() {
     try {
-      return localStorage.getItem(STORAGE_KEYS.THEME) || 'light';
+      return localStorage.getItem(STORAGE_KEYS.THEME) || 'dark';
     } catch {
-      return 'light';
+      return 'dark';
     }
   },
   setTheme(theme) {
