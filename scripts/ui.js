@@ -1,14 +1,20 @@
 import { storage } from './storage.js';
 
 /**
- * Общая инициализация интерфейса: тема оформления, адаптивное меню, активная ссылка.
+ * Общая инициализация интерфейса: тема оформления, адаптивное меню, мгновенная навигация (Speculation Rules).
  */
 export function initCommonUI() {
-  applyTheme(storage.getTheme());
-
   const themeBtn = document.getElementById('theme-toggle');
+
+  function syncThemeFromStorage() {
+    const saved = storage.getTheme();
+    applyTheme(saved);
+    if (themeBtn) updateThemeButton(themeBtn, saved);
+  }
+
+  syncThemeFromStorage();
+
   if (themeBtn) {
-    updateThemeButton(themeBtn, storage.getTheme());
     themeBtn.addEventListener('click', () => {
       const nextTheme = document.body.classList.contains('page_theme_dark') ? 'light' : 'dark';
       applyTheme(nextTheme);
@@ -17,6 +23,13 @@ export function initCommonUI() {
       window.dispatchEvent(new CustomEvent('energyscope:themechange', { detail: { theme: nextTheme } }));
     });
   }
+
+  // Синхронизация темы при активации предзагруженной страницы (prerender / bfcache)
+  document.addEventListener('prerenderingchange', () => {
+    syncThemeFromStorage();
+    window.dispatchEvent(new CustomEvent('energyscope:themechange', { detail: { theme: storage.getTheme() } }));
+  });
+  window.addEventListener('pageshow', syncThemeFromStorage);
 
   const burgerBtn = document.getElementById('nav-toggle');
   const navEl = document.getElementById('primary-nav');
@@ -27,6 +40,37 @@ export function initCommonUI() {
       burgerBtn.textContent = isOpen ? '✕' : '☰';
     });
   }
+
+  enableInstantNav();
+}
+
+function enableInstantNav() {
+  if (
+    typeof HTMLScriptElement === 'undefined' ||
+    typeof HTMLScriptElement.supports !== 'function' ||
+    !HTMLScriptElement.supports('speculationrules')
+  ) {
+    return;
+  }
+  if (document.querySelector('script[type="speculationrules"]')) return;
+
+  const specScript = document.createElement('script');
+  specScript.type = 'speculationrules';
+  specScript.textContent = JSON.stringify({
+    prerender: [
+      {
+        where: { selector_matches: '.header__link' },
+        eagerness: 'moderate',
+      },
+    ],
+    prefetch: [
+      {
+        where: { selector_matches: '.header__link, .footer__link, .hero__actions a' },
+        eagerness: 'eager',
+      },
+    ],
+  });
+  document.head.appendChild(specScript);
 }
 
 function applyTheme(theme) {
