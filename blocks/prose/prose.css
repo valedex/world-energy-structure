@@ -41,13 +41,14 @@
   font-family: var(--font-mono);
   font-size: 0.88em;
   background-color: var(--color-surface-alt);
+  color: var(--color-text);
   padding: 2px 6px;
   border-radius: 4px;
 }
 
 .prose pre {
   margin: 14px 0;
-  padding: 16px;
+  padding: 18px 20px;
   border-radius: var(--radius-sm);
   background-color: #0f172a;
   color: #e2e8f0;
@@ -55,4 +56,12 @@
   font-family: var(--font-mono);
   font-size: 0.85rem;
   line-height: 1.55;
+}
+
+.prose pre code {
+  background-color: transparent;
+  color: inherit;
+  padding: 0;
+  border-radius: 0;
+  font-size: inherit;
 }
