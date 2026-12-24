@@ -1,5 +1,5 @@
 import { fetchJson, formatNumber } from './api.js';
-import { initCommonUI, getChartColors } from './ui.js';
+import { initCommonUI, getChartColors, onThemeChange, setPageCleanup } from './ui.js';
 
 let regionsList = [];
 let growthChart = null;
@@ -143,8 +143,8 @@ function renderStructureChart() {
   });
 }
 
-async function init() {
-  initCommonUI();
+export async function mount() {
+  structureMode = 'twh';
   try {
     const data = await fetchJson('./data/regions.json');
     regionsList = data.regions;
@@ -163,13 +163,27 @@ async function init() {
       });
     });
 
-    window.addEventListener('energyscope:themechange', () => {
+    onThemeChange(() => {
       renderGrowthChart();
       renderStructureChart();
+    });
+
+    setPageCleanup(() => {
+      if (growthChart) {
+        growthChart.destroy();
+        growthChart = null;
+      }
+      if (structureChart) {
+        structureChart.destroy();
+        structureChart = null;
+      }
     });
   } catch (err) {
     console.error(err);
   }
 }
 
-init();
+if (!window.__energyscopeBooted) {
+  window.__energyscopeBooted = true;
+  initCommonUI(mount);
+}

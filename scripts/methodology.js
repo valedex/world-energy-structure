@@ -1,8 +1,7 @@
 import { fetchJson, formatNumber } from './api.js';
 import { initCommonUI } from './ui.js';
 
-async function init() {
-  initCommonUI();
+export async function mount() {
   const previewEl = document.getElementById('json-preview');
   const selectEl = document.getElementById('dataset-selector');
 
@@ -46,4 +45,7 @@ async function init() {
   }
 }
 
-init();
+if (!window.__energyscopeBooted) {
+  window.__energyscopeBooted = true;
+  initCommonUI(mount);
+}

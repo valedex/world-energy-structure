@@ -158,31 +158,31 @@
         </article>
       </div>
     </section>
-  </main>
 
-  <div class="modal" id="country-modal" role="dialog" aria-modal="true" aria-labelledby="modal-country-title" aria-hidden="true">
-    <div class="modal__dialog">
-      <div class="modal__header">
-        <div>
-          <h2 class="modal__title" id="modal-country-title">Профиль страны</h2>
-          <p class="card__text" id="modal-country-sub"></p>
+    <div class="modal" id="country-modal" role="dialog" aria-modal="true" aria-labelledby="modal-country-title" aria-hidden="true">
+      <div class="modal__dialog">
+        <div class="modal__header">
+          <div>
+            <h2 class="modal__title" id="modal-country-title">Профиль страны</h2>
+            <p class="card__text" id="modal-country-sub"></p>
+          </div>
+          <button class="modal__close" id="modal-close-btn" type="button" aria-label="Закрыть окно">✕</button>
         </div>
-        <button class="modal__close" id="modal-close-btn" type="button" aria-label="Закрыть окно">✕</button>
-      </div>
-      <div class="modal__body">
-        <div class="card__metrics" style="border-top:none; padding-top:0; margin-top:0;">
-          <div><span class="card__metric-label">Первичная энергия (2023)</span><span class="card__metric-value" id="modal-total">—</span></div>
-          <div><span class="card__metric-label">На душу населения</span><span class="card__metric-value" id="modal-percap">—</span></div>
-          <div><span class="card__metric-label">Углеродоёмкость сети</span><span class="card__metric-value" id="modal-ci">—</span></div>
-          <div><span class="card__metric-label">Динамика 2015–2023</span><span class="card__metric-value" id="modal-change">—</span></div>
+        <div class="modal__body">
+          <div class="card__metrics" style="border-top:none; padding-top:0; margin-top:0;">
+            <div><span class="card__metric-label">Первичная энергия (2023)</span><span class="card__metric-value" id="modal-total">—</span></div>
+            <div><span class="card__metric-label">На душу населения</span><span class="card__metric-value" id="modal-percap">—</span></div>
+            <div><span class="card__metric-label">Углеродоёмкость сети</span><span class="card__metric-value" id="modal-ci">—</span></div>
+            <div><span class="card__metric-label">Динамика 2015–2023</span><span class="card__metric-value" id="modal-change">—</span></div>
+          </div>
+          <div class="modal__chart-wrap">
+            <canvas id="modal-country-chart" aria-label="Структура источников выбранной страны"></canvas>
+          </div>
+          <p class="chart-box__caption" id="modal-scope-note" style="margin:0;"></p>
         </div>
-        <div class="modal__chart-wrap">
-          <canvas id="modal-country-chart" aria-label="Структура источников выбранной страны"></canvas>
-        </div>
-        <p class="chart-box__caption" id="modal-scope-note" style="margin:0;"></p>
       </div>
     </div>
-  </div>
+  </main>
 
   <footer class="footer">
     <div class="page__container">

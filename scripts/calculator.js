@@ -1,6 +1,6 @@
 import { fetchJson, formatNumber } from './api.js';
 import { storage } from './storage.js';
-import { initCommonUI, getChartColors } from './ui.js';
+import { initCommonUI, getChartColors, onThemeChange, setPageCleanup } from './ui.js';
 
 let countries = [];
 let projectionChart = null;
@@ -237,13 +237,13 @@ function renderScenarioChart() {
   });
 }
 
-async function init() {
-  initCommonUI();
+export async function mount() {
   try {
     const data = await fetchJson('./data/countries.json');
     countries = data.countries;
 
     const select = document.getElementById('calc-country');
+    select.innerHTML = '';
     const featuredIsos = ['RUS', 'MDA', 'BLR', 'UKR', 'KAZ', 'CHN', 'USA', 'IND', 'DEU', 'FRA', 'NOR', 'ISL', 'BRA', 'JPN', 'GBR'];
 
     const grpPopular = document.createElement('optgroup');
@@ -308,13 +308,28 @@ async function init() {
     runFootprintCalc(false);
     renderHistory();
     renderScenarioChart();
-    window.addEventListener('energyscope:themechange', () => {
+
+    onThemeChange(() => {
       renderScenarioChart();
       runFootprintCalc(false);
+    });
+
+    setPageCleanup(() => {
+      if (projectionChart) {
+        projectionChart.destroy();
+        projectionChart = null;
+      }
+      if (breakdownChart) {
+        breakdownChart.destroy();
+        breakdownChart = null;
+      }
     });
   } catch (err) {
     console.error(err);
   }
 }
 
-init();
+if (!window.__energyscopeBooted) {
+  window.__energyscopeBooted = true;
+  initCommonUI(mount);
+}

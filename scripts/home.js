@@ -1,5 +1,5 @@
 import { fetchJson, formatNumber } from './api.js';
-import { initCommonUI, getChartColors } from './ui.js';
+import { initCommonUI, getChartColors, onThemeChange, setPageCleanup } from './ui.js';
 
 let trendChart = null;
 let allYears = [];
@@ -131,8 +131,9 @@ function renderTopCountries(countries) {
     .join('');
 }
 
-async function init() {
-  initCommonUI();
+export async function mount() {
+  currentRange = 2000;
+  currentMode = 'twh';
   try {
     const [trendsData, countriesData] = await Promise.all([
       fetchJson('./data/global-trends.json'),
@@ -165,10 +166,19 @@ async function init() {
       });
     });
 
-    window.addEventListener('energyscope:themechange', renderChart);
+    onThemeChange(renderChart);
+    setPageCleanup(() => {
+      if (trendChart) {
+        trendChart.destroy();
+        trendChart = null;
+      }
+    });
   } catch (err) {
     console.error(err);
   }
 }
 
-init();
+if (!window.__energyscopeBooted) {
+  window.__energyscopeBooted = true;
+  initCommonUI(mount);
+}

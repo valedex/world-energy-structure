@@ -1,5 +1,5 @@
 import { fetchJson, formatNumber } from './api.js';
-import { initCommonUI, getChartColors } from './ui.js';
+import { initCommonUI, getChartColors, onThemeChange, setPageCleanup } from './ui.js';
 
 let sourcesList = [];
 let yearsList = [];
@@ -176,8 +176,22 @@ function togglePlayback(btn, slider) {
   }, 450);
 }
 
-async function init() {
-  initCommonUI();
+export async function mount() {
+  selectedCategory = 'all';
+  selectedYear = 2023;
+  if (playTimer) {
+    clearInterval(playTimer);
+    playTimer = null;
+  }
+  if (mixChart) {
+    mixChart.destroy();
+    mixChart = null;
+  }
+  if (compareChart) {
+    compareChart.destroy();
+    compareChart = null;
+  }
+
   try {
     const [srcData, trendData] = await Promise.all([
       fetchJson('./data/sources.json'),
@@ -213,7 +227,7 @@ async function init() {
       playBtn.addEventListener('click', () => togglePlayback(playBtn, slider));
     }
 
-    window.addEventListener('energyscope:themechange', () => {
+    onThemeChange(() => {
       if (mixChart) {
         mixChart.destroy();
         mixChart = null;
@@ -221,9 +235,27 @@ async function init() {
       renderYearMixChart();
       renderCompareChart();
     });
+
+    setPageCleanup(() => {
+      if (playTimer) {
+        clearInterval(playTimer);
+        playTimer = null;
+      }
+      if (mixChart) {
+        mixChart.destroy();
+        mixChart = null;
+      }
+      if (compareChart) {
+        compareChart.destroy();
+        compareChart = null;
+      }
+    });
   } catch (err) {
     console.error(err);
   }
 }
 
-init();
+if (!window.__energyscopeBooted) {
+  window.__energyscopeBooted = true;
+  initCommonUI(mount);
+}

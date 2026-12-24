@@ -101,6 +101,12 @@ function initFeedbackForm() {
   });
 }
 
-initCommonUI();
-initAccordion();
-initFeedbackForm();
+export function mount() {
+  initAccordion();
+  initFeedbackForm();
+}
+
+if (!window.__energyscopeBooted) {
+  window.__energyscopeBooted = true;
+  initCommonUI(mount);
+}

@@ -1,6 +1,6 @@
 import { fetchJson, formatNumber } from './api.js';
 import { storage } from './storage.js';
-import { initCommonUI, getChartColors } from './ui.js';
+import { initCommonUI, getChartColors, onThemeChange, setPageCleanup } from './ui.js';
 
 let allCountries = [];
 let state = {
@@ -341,8 +341,16 @@ function persistFilters() {
   });
 }
 
-async function init() {
-  initCommonUI();
+export async function mount() {
+  state = {
+    onlyBookmarked: false,
+    onlyPrimary: false,
+    ...storage.getCountryFilters(),
+    page: 1,
+  };
+  bookmarks = storage.getBookmarks();
+  activeModalCountry = null;
+
   try {
     const data = await fetchJson('./data/countries.json');
     allCountries = data.countries;
@@ -453,17 +461,34 @@ async function init() {
     document.getElementById('country-modal').addEventListener('click', (e) => {
       if (e.target.id === 'country-modal') closeCountryModal();
     });
-    document.addEventListener('keydown', (e) => {
+    const onEscKey = (e) => {
       if (e.key === 'Escape' && activeModalCountry) closeCountryModal();
-    });
+    };
+    document.addEventListener('keydown', onEscKey);
 
-    window.addEventListener('energyscope:themechange', () => {
+    onThemeChange(() => {
       renderComparisonChart();
       if (activeModalCountry) renderModalChart(activeModalCountry);
+    });
+
+    setPageCleanup(() => {
+      document.removeEventListener('keydown', onEscKey);
+      if (compareChart) {
+        compareChart.destroy();
+        compareChart = null;
+      }
+      if (detailChart) {
+        detailChart.destroy();
+        detailChart = null;
+      }
+      activeModalCountry = null;
     });
   } catch (err) {
     console.error(err);
   }
 }
 
-init();
+if (!window.__energyscopeBooted) {
+  window.__energyscopeBooted = true;
+  initCommonUI(mount);
+}
