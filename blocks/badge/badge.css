@@ -7,4 +7,5 @@
   font-size: 0.78rem;
   font-weight: 600;
   white-space: nowrap;
+  flex-shrink: 0;
 }
