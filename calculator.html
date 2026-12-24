@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Интерактивный энергокалькулятор углеродного следа, перевод единиц энергии (кВт·ч, ГДж, т н.э.) и сценарный симулятор энергоперехода до 2035 года.">
+  <title>Энергокалькулятор — ЭнергоАтлас</title>
+  <link rel="icon" type="image/svg+xml" href="./images/favicon.svg">
+  <link rel="stylesheet" href="./pages/index.css">
+</head>
+<body class="page">
+  <a class="skip-link" href="#main-content">Перейти к основному содержимому</a>
+
+  <header class="header">
+    <div class="page__container header__inner">
+      <a class="header__brand" href="./index.html">
+        <img class="header__logo" src="./images/favicon.svg" alt="" width="34" height="34">
+        <span>ЭнергоАтлас</span>
+      </a>
+      <nav class="header__nav" id="primary-nav" aria-label="Основная навигация">
+        <ul class="header__list">
+          <li><a class="header__link" href="./index.html">Главная</a></li>
+          <li><a class="header__link" href="./sources.html">Источники</a></li>
+          <li><a class="header__link" href="./countries.html">Страны</a></li>
+          <li><a class="header__link" href="./regions.html">Регионы</a></li>
+          <li><a class="header__link header__link_active" href="./calculator.html" aria-current="page">Калькулятор</a></li>
+          <li><a class="header__link" href="./methodology.html">Методология</a></li>
+          <li><a class="header__link" href="./about.html">О проекте</a></li>
+        </ul>
+      </nav>
+      <div class="header__actions">
+        <button class="button button_size_sm button_variant_ghost" id="theme-toggle" type="button" aria-pressed="false">☾ Тёмная</button>
+        <button class="header__burger" id="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Открыть меню">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page__main" id="main-content">
+    <section class="hero hero_compact">
+      <div class="page__container">
+        <span class="hero__badge">Клиентские расчёты · Валидация · История в localStorage</span>
+        <h1 class="hero__title">Энергокалькулятор и симулятор энергоперехода</h1>
+        <p class="hero__subtitle">Рассчитайте углеродный след и топливный эквивалент энергопотребления на основе фактического профиля выбранной страны, а также смоделируйте изменение мирового энергобаланса до 2035 года.</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="calc-heading">
+      <div class="page__container">
+        <h2 class="section__title" id="calc-heading" style="margin-bottom:20px;">Модуль 1. Калькулятор энергоэквивалента и углеродного следа</h2>
+        <div class="cards-grid cards-grid_cols_2">
+          <div class="card">
+            <h3 class="card__title">Параметры расчёта</h3>
+            <form class="form" id="footprint-form" novalidate>
+              <div class="form__field">
+                <label class="form__label" for="calc-country">Страна (профиль энергосети из датасета)</label>
+                <select class="form__control" id="calc-country"></select>
+              </div>
+              <div class="form__row">
+                <div class="form__field">
+                  <label class="form__label" for="calc-consumption">Годовое потребление энергии</label>
+                  <input class="form__control" id="calc-consumption" type="number" value="12000" min="1" max="100000000" required aria-describedby="err-consumption">
+                  <span class="form__error" id="err-consumption" role="alert"></span>
+                </div>
+                <div class="form__field">
+                  <label class="form__label" for="calc-unit">Единица измерения</label>
+                  <select class="form__control" id="calc-unit">
+                    <option value="kwh">кВт·ч / год</option>
+                    <option value="mwh">МВт·ч / год</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form__field">
+                <label class="form__label" for="calc-renew">Собственная доля ВИЭ / «зелёных» сертификатов (%)</label>
+                <input class="form__control" id="calc-renew" type="number" value="15" min="0" max="100" required aria-describedby="err-renew">
+                <span class="form__error" id="err-renew" role="alert"></span>
+              </div>
+              <button class="button button_variant_primary" type="submit">Рассчитать и сохранить сценарий</button>
+            </form>
+          </div>
+
+          <div class="card" aria-live="polite">
+            <h3 class="card__title">Результаты расчёта</h3>
+            <div class="card__metrics" style="border-top:none; padding-top:0; margin-top:0;">
+              <div><span class="card__metric-label">Годовой углеродный след</span><span class="card__metric-value" id="res-co2" style="font-size:1.35rem; color:var(--color-accent);">—</span></div>
+              <div><span class="card__metric-label">Энергия в гигаджоулях</span><span class="card__metric-value" id="res-gj" style="font-size:1.35rem;">—</span></div>
+              <div><span class="card__metric-label">Нефтяной эквивалент</span><span class="card__metric-value" id="res-toe" style="font-size:1.15rem;">—</span></div>
+              <div><span class="card__metric-label">Отклонение от мира</span><span class="card__metric-value" id="res-vs-world" style="font-size:0.92rem;">—</span></div>
+            </div>
+            <h3 class="card__title" style="margin-top:12px;">История сохранённых расчётов</h3>
+            <div id="calc-history" style="display:flex; flex-direction:column; gap:10px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section_surface_alt" aria-labelledby="sim-heading">
+      <div class="page__container">
+        <div class="chart-box">
+          <div class="chart-box__toolbar">
+            <div>
+              <h2 class="chart-box__title" id="sim-heading">Модуль 2. Сценарный симулятор мирового энергобаланса до 2035 года</h2>
+              <p class="chart-box__caption" id="sim-summary" style="margin:6px 0 0;" aria-live="polite">Загрузка модели…</p>
+            </div>
+          </div>
+          <div class="filters" style="grid-template-columns:repeat(2, minmax(0, 1fr)); margin-bottom:18px;">
+            <div class="filters__group">
+              <label class="filters__label" for="sim-renew-growth">Темп ежегодного роста ВИЭ: <strong id="sim-renew-label">+9% / год</strong></label>
+              <input id="sim-renew-growth" type="range" min="3" max="16" value="9">
+            </div>
+            <div class="filters__group">
+              <label class="filters__label" for="sim-coal-drop">Темп ежегодного сокращения угля: <strong id="sim-coal-label">-3% / год</strong></label>
+              <input id="sim-coal-drop" type="range" min="0" max="8" value="3">
+            </div>
+          </div>
+          <div class="chart-box__canvas-wrap">
+            <canvas id="scenario-chart" aria-label="Прогнозная диаграмма долей ископаемого топлива, ВИЭ и АЭС до 2035 года"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="calc-method-heading">
+      <div class="page__container">
+        <article class="prose">
+          <h2 id="calc-method-heading">Методика клиентских расчётов и переводные коэффициенты</h2>
+          <p>В энергетической экономике и корпоративной ESG-отчётности (Scope 2 — косвенные энергетические выбросы) для оценки воздействия объекта на климат используются национальные коэффициенты углеродной интенсивности энергосистемы (г CO₂ на кВт·ч). Калькулятор «ЭнергоАтлас» подгружает фактические страновые коэффициенты напрямую из файла <code>data/countries.json</code>: например, для Франции показатель составляет 58 г/кВт·ч, для России — 370 г/кВт·ч, для США — 385 г/кВт·ч, а для Индии — 705 г/кВт·ч.</p>
+          <p>Если организация или домохозяйство использует собственную солнечную генерацию либо закупает зелёные сертификаты, итоговый коэффициент пересчитывается по взвешенной формуле с учётом медианного следа ВИЭ (25 г CO₂/кВт·ч). Дополнительно калькулятор выполняет перевод электрических единиц в международные тепловые эквиваленты согласно стандартам Международного энергетического агентства (МЭА): <code>1 000 кВт·ч = 3,6 ГДж = 0,086 т н.э.</code> (тонны нефтяного эквивалента). Сравнение со среднемировым уровнем выполняется относительно глобального ориентира 436 г CO₂/кВт·ч.</p>
+          <p>Симулятор энергоперехода позволяет интерактивно проверить гипотезы декарбонизации на горизонте 2023–2035 годов: задавая темп ежегодного прироста возобновляемых источников и темп вывода угольных мощностей, пользователь видит, при каких параметрах доля ВИЭ способна превысить 35–40% мирового первичного энергобаланса.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="page__container">
+      <div class="footer__grid">
+        <div>
+          <h2 class="footer__heading">ЭнергоАтлас (EnergyScope)</h2>
+          <p style="margin:0; font-size:0.9rem; color:#cbd5e1;">Инструменты клиентского расчёта и сценарного моделирования мирового энергобаланса.</p>
+        </div>
+        <div>
+          <h2 class="footer__heading">Навигация</h2>
+          <ul class="footer__list">
+            <li><a class="footer__link" href="./index.html">Главная</a></li>
+            <li><a class="footer__link" href="./sources.html">Источники</a></li>
+            <li><a class="footer__link" href="./countries.html">Страны</a></li>
+            <li><a class="footer__link" href="./regions.html">Регионы</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer__heading">Документация</h2>
+          <ul class="footer__list">
+            <li><a class="footer__link" href="./methodology.html">Методология</a></li>
+            <li><a class="footer__link" href="./about.html">О проекте</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer__bottom">
+        <span>© 2026 ЭнергоАтлас</span>
+        <span>Все расчёты выполняются локально в браузере</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./vendor/chart.umd.min.js"></script>
+  <script type="module" src="./scripts/calculator.js"></script>
+</body>
+</html>

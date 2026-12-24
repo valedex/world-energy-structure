@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Подробный анализ структуры мирового энергопотребления по первичным источникам: нефть, уголь, газ, гидроэнергетика, АЭС, ветер, солнце и биоэнергия.">
+  <title>Источники энергии — ЭнергоАтлас</title>
+  <link rel="icon" type="image/svg+xml" href="./images/favicon.svg">
+  <link rel="stylesheet" href="./pages/index.css">
+</head>
+<body class="page">
+  <a class="skip-link" href="#main-content">Перейти к основному содержимому</a>
+
+  <header class="header">
+    <div class="page__container header__inner">
+      <a class="header__brand" href="./index.html">
+        <img class="header__logo" src="./images/favicon.svg" alt="" width="34" height="34">
+        <span>ЭнергоАтлас</span>
+      </a>
+      <nav class="header__nav" id="primary-nav" aria-label="Основная навигация">
+        <ul class="header__list">
+          <li><a class="header__link" href="./index.html">Главная</a></li>
+          <li><a class="header__link header__link_active" href="./sources.html" aria-current="page">Источники</a></li>
+          <li><a class="header__link" href="./countries.html">Страны</a></li>
+          <li><a class="header__link" href="./regions.html">Регионы</a></li>
+          <li><a class="header__link" href="./calculator.html">Калькулятор</a></li>
+          <li><a class="header__link" href="./methodology.html">Методология</a></li>
+          <li><a class="header__link" href="./about.html">О проекте</a></li>
+        </ul>
+      </nav>
+      <div class="header__actions">
+        <button class="button button_size_sm button_variant_ghost" id="theme-toggle" type="button" aria-pressed="false">☾ Тёмная</button>
+        <button class="header__burger" id="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Открыть меню">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page__main" id="main-content">
+    <section class="hero hero_compact">
+      <div class="page__container">
+        <span class="hero__badge">Классификация первичных энергоресурсов</span>
+        <h1 class="hero__title">Источники мировой первичной энергии</h1>
+        <p class="hero__subtitle">Сравнение восьми ключевых видов энергетических ресурсов по объёму потребления, доле в глобальном балансе, темпам среднегодового прироста и показателям углеродной интенсивности.</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="mix-charts-heading">
+      <div class="page__container">
+        <h2 class="section__title" id="mix-charts-heading" style="margin-bottom:20px;">Интерактивная структура энергобаланса по годам</h2>
+        <div class="cards-grid cards-grid_cols_2">
+          <div class="chart-box">
+            <div class="chart-box__toolbar">
+              <h3 class="chart-box__title">Срез за <span id="year-display">2023</span> год</h3>
+              <div class="chart-box__controls">
+                <label class="filters__label" for="year-slider">Год:</label>
+                <input id="year-slider" type="range" min="2000" max="2023" value="2023" aria-label="Выбор года для диаграммы структуры">
+              </div>
+            </div>
+            <div class="chart-box__canvas-wrap">
+              <canvas id="sources-mix-chart" aria-label="Кольцевая диаграмма долей источников энергии за выбранный год"></canvas>
+            </div>
+            <p class="chart-box__caption" id="year-summary" aria-live="polite">Загрузка сводки…</p>
+          </div>
+
+          <div class="chart-box">
+            <div class="chart-box__toolbar">
+              <h3 class="chart-box__title">Сдвиг объёмов: 2000 vs 2023 гг.</h3>
+            </div>
+            <div class="chart-box__canvas-wrap">
+              <canvas id="sources-compare-chart" aria-label="Сравнительная гистограмма объёмов источников энергии в 2000 и 2023 годах"></canvas>
+            </div>
+            <p class="chart-box__caption">Наибольший абсолютный прирост продемонстрировали уголь (+18,1 тыс. ТВт·ч) и газ (+16,1 тыс. ТВт·ч), тогда как относительными лидерами стали солнце и ветер.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section_surface_alt" aria-labelledby="profiles-heading">
+      <div class="page__container">
+        <div class="section__header">
+          <div>
+            <h2 class="section__title" id="profiles-heading">Профили первичных источников энергии</h2>
+            <p class="section__lead">Используйте кнопки фильтрации, чтобы выделить ископаемые виды топлива, атомную генерацию или возобновляемые источники.</p>
+          </div>
+          <div class="chart-box__controls" role="group" aria-label="Фильтр категорий источников">
+            <button class="button button_size_sm button_variant_primary" type="button" data-category="all">Все (8)</button>
+            <button class="button button_size_sm button_variant_ghost" type="button" data-category="fossil">Ископаемые</button>
+            <button class="button button_size_sm button_variant_ghost" type="button" data-category="renewable">ВИЭ</button>
+            <button class="button button_size_sm button_variant_ghost" type="button" data-category="low-carbon">Атомная</button>
+          </div>
+        </div>
+        <div class="cards-grid" id="sources-cards"></div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="sources-analysis-heading">
+      <div class="page__container">
+        <article class="prose">
+          <h2 id="sources-analysis-heading">Технико-экономические особенности первичных энергоносителей</h2>
+          <p>Сопоставление источников первичной энергии требует учёта не только их доли в общем балансе, но и физических характеристик диспетчерируемости, плотности энергии, приведённой стоимости жизненного цикла (Levelized Cost of Energy — LCOE) и удельных выбросов парниковых газов. Углеводородные ресурсы — нефть, уголь и природный газ — исторически обеспечили индустриальную революцию за счёт высокой энергетической плотности, удобства транспортировки и способности покрывать базовую и пиковую нагрузку в любое время суток. Однако именно сжигание ископаемого топлива формирует около 75% глобальных антропогенных выбросов диоксида углерода.</p>
+          <p>В сегменте низкоуглеродной генерации выделяются два взаимодополняющих направления. Первое представлено базовыми диспетчерируемыми источниками — атомными и крупными гидроэлектростанциями. По оценкам Межправительственной группы экспертов по изменению климата (МГЭИК / IPCC), медианный углеродный след атомной энергетики составляет лишь 12 г CO₂-экв./кВт·ч, а гидроэнергетики — 24 г CO₂-экв./кВт·ч, что в 40–60 раз ниже показателей угольных ТЭС (820 г/кВт·ч). Второе направление — переменная генерация на базе ветра и солнца, демонстрирующая экспоненциальное удешевление: за 2013–2023 гг. среднегодовой темп прироста (CAGR) солнечной энергии составил 26,8%, а ветровой — 12,8%.</p>
+          <p>Для практического анализа на этой странице перемещайте ползунок «Год» над левой диаграммой: это позволяет наглядно проследить постепенное сжатие доли угля и нефти в пользу газа и новых ВИЭ начиная с 2000 года. В карточках ниже приведены агрегированные экономические параметры и тройка стран-лидеров по потреблению каждого ресурса.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="page__container">
+      <div class="footer__grid">
+        <div>
+          <h2 class="footer__heading">ЭнергоАтлас (EnergyScope)</h2>
+          <p style="margin:0; font-size:0.9rem; color:#cbd5e1;">Аналитический портал структуры мирового энергопотребления. Курсовая работа по дисциплине «WEB-Дизайн».</p>
+        </div>
+        <div>
+          <h2 class="footer__heading">Навигация</h2>
+          <ul class="footer__list">
+            <li><a class="footer__link" href="./index.html">Главная</a></li>
+            <li><a class="footer__link" href="./countries.html">Страны и рейтинги</a></li>
+            <li><a class="footer__link" href="./regions.html">Региональный анализ</a></li>
+            <li><a class="footer__link" href="./calculator.html">Энергокалькулятор</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer__heading">Ресурсы</h2>
+          <ul class="footer__list">
+            <li><a class="footer__link" href="./methodology.html">Методология и датасет</a></li>
+            <li><a class="footer__link" href="./about.html">О проекте</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer__bottom">
+        <span>© 2026 ЭнергоАтлас</span>
+        <span>Данные: World Energy Consumption (Kaggle)</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./vendor/chart.umd.min.js"></script>
+  <script type="module" src="./scripts/sources.js"></script>
+</body>
+</html>

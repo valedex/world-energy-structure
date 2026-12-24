@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Информация о проекте ЭнергоАтлас, технологическом стеке, ответы на частые вопросы (FAQ) и форма обратной связи с валидацией.">
+  <title>О проекте — ЭнергоАтлас</title>
+  <link rel="icon" type="image/svg+xml" href="./images/favicon.svg">
+  <link rel="stylesheet" href="./pages/index.css">
+</head>
+<body class="page">
+  <a class="skip-link" href="#main-content">Перейти к основному содержимому</a>
+
+  <header class="header">
+    <div class="page__container header__inner">
+      <a class="header__brand" href="./index.html">
+        <img class="header__logo" src="./images/favicon.svg" alt="" width="34" height="34">
+        <span>ЭнергоАтлас</span>
+      </a>
+      <nav class="header__nav" id="primary-nav" aria-label="Основная навигация">
+        <ul class="header__list">
+          <li><a class="header__link" href="./index.html">Главная</a></li>
+          <li><a class="header__link" href="./sources.html">Источники</a></li>
+          <li><a class="header__link" href="./countries.html">Страны</a></li>
+          <li><a class="header__link" href="./regions.html">Регионы</a></li>
+          <li><a class="header__link" href="./calculator.html">Калькулятор</a></li>
+          <li><a class="header__link" href="./methodology.html">Методология</a></li>
+          <li><a class="header__link header__link_active" href="./about.html" aria-current="page">О проекте</a></li>
+        </ul>
+      </nav>
+      <div class="header__actions">
+        <button class="button button_size_sm button_variant_ghost" id="theme-toggle" type="button" aria-pressed="false">☾ Тёмная</button>
+        <button class="header__burger" id="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Открыть меню">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page__main" id="main-content">
+    <section class="hero hero_compact">
+      <div class="page__container">
+        <span class="hero__badge">Курсовая работа · Бизнес-информатика · 3 курс</span>
+        <h1 class="hero__title">О проекте «ЭнергоАтлас»</h1>
+        <p class="hero__subtitle">Аналитический многостраничный веб-ресурс, созданный в рамках курсовой работы по дисциплине «WEB-Дизайн» на экономическом факультете.</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="about-project-heading">
+      <div class="page__container">
+        <article class="prose">
+          <h2 id="about-project-heading">Цели разработки и архитектурные решения</h2>
+          <p>Веб-портал «ЭнергоАтлас» (EnergyScope) спроектирован для студентов экономических специальностей, аналитиков топливно-энергетического комплекса и всех пользователей, интересующихся объективной статистикой мирового энергопотребления. В отличие от разрозненных англоязычных таблиц и тяжёлых PDF-отчётов, портал объединяет ключевые срезы глобального энергобаланса в едином русскоязычном интерфейсе с мгновенной интерактивной визуализацией и клиентскими расчётными инструментами.</p>
+          <p>С технической точки зрения проект реализован без избыточных фронтенд-фреймворков на современном нативном стеке: семантическая разметка <strong>HTML5</strong> с поддержкой стандартов доступности WAI-ARIA, модульная архитектура стилей <strong>Nested БЭМ</strong> (97 изолированных CSS-файлов в каталоге <code>blocks/</code>, подключаемых через <code>pages/index.css</code>), адаптивные сетки на базе <strong>CSS Grid</strong> и <strong>Flexbox</strong>, светлая и тёмная цветовые темы на основе CSS-переменных, а также модульный <strong>JavaScript ES6+</strong> с асинхронной загрузкой данных через <code>fetch()</code>, графиками <strong>Chart.js</strong> и сохранением пользовательского состояния в <code>localStorage</code>.</p>
+          <p>Проект ведётся под управлением системы контроля версий <strong>Git</strong> и опубликован на платформе <strong>GitHub Pages</strong>. Для корректной публикации БЭМ-директорий модификаторов, имена которых начинаются с символа подчёркивания (например, <code>_theme</code>, <code>_variant</code>), в корне репозитория размещён служебный файл <code>.nojekyll</code>.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section section_surface_alt" aria-labelledby="faq-heading">
+      <div class="page__container">
+        <h2 class="section__title" id="faq-heading" style="margin-bottom:18px;">Часто задаваемые вопросы (FAQ)</h2>
+        <div class="accordion">
+          <div class="accordion__item">
+            <button class="accordion__trigger" type="button" aria-expanded="false" aria-controls="faq-1">
+              <span>Почему данные представлены в ТВт·ч, а не в тоннах нефтяного эквивалента?</span>
+              <span data-icon aria-hidden="true">+</span>
+            </button>
+            <div class="accordion__panel" id="faq-1" hidden>
+              <p>Тераватт-часы (ТВт·ч) являются единым стандартом базы Our World in Data и позволяют напрямую сопоставлять тепловую энергию ископаемого топлива с выработкой электростанций. Для перевода в ГДж и т н.э. на портале предусмотрен встроенный калькулятор.</p>
+            </div>
+          </div>
+          <div class="accordion__item">
+            <button class="accordion__trigger" type="button" aria-expanded="false" aria-controls="faq-2">
+              <span>Как сохраняются избранные страны и история расчётов?</span>
+              <span data-icon aria-hidden="true">+</span>
+            </button>
+            <div class="accordion__panel" id="faq-2" hidden>
+              <p>Все пользовательские настройки (тема оформления, активные фильтры каталога, закреплённые страны, история расчётов калькулятора и черновик формы обратной связи) сохраняются локально в браузере через Web Storage API (<code>localStorage</code>) без передачи персональных данных на сторонние серверы.</p>
+            </div>
+          </div>
+          <div class="accordion__item">
+            <button class="accordion__trigger" type="button" aria-expanded="false" aria-controls="faq-3">
+              <span>Можно ли использовать JSON-файлы проекта для собственных исследований?</span>
+              <span data-icon aria-hidden="true">+</span>
+            </button>
+            <div class="accordion__panel" id="faq-3" hidden>
+              <p>Да, все файлы в директории <code>data/</code> и ноутбук предобработки <code>colab/energy_preprocessing.ipynb</code> открыты в публичном репозитории GitHub и могут воспроизводиться на обновлённых выгрузках Kaggle.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="contact-heading">
+      <div class="page__container">
+        <div class="card" style="max-width:760px;">
+          <h2 class="section__title" id="contact-heading">Обратная связь и запрос на добавление данных</h2>
+          <p class="card__text">Заполните форму, чтобы предложить добавление новой страны, сообщить об ошибке или запросить методические материалы. Черновик автоматически сохраняется в <code>localStorage</code>.</p>
+
+          <form class="form" id="feedback-form" novalidate>
+            <div class="form__row">
+              <div class="form__field">
+                <label class="form__label" for="fb-name">Ваше имя *</label>
+                <input class="form__control" id="fb-name" type="text" required minlength="2" placeholder="Иван Иванов" aria-describedby="err-name">
+                <span class="form__error" id="err-name" role="alert"></span>
+              </div>
+              <div class="form__field">
+                <label class="form__label" for="fb-email">Электронная почта *</label>
+                <input class="form__control" id="fb-email" type="email" required placeholder="analyst@university.ru" aria-describedby="err-email">
+                <span class="form__error" id="err-email" role="alert"></span>
+              </div>
+            </div>
+            <div class="form__field">
+              <label class="form__label" for="fb-topic">Тема обращения</label>
+              <select class="form__control" id="fb-topic">
+                <option value="dataset">Обновление или расширение датасета</option>
+                <option value="methodology">Вопрос по методологии расчётов</option>
+                <option value="bug">Сообщение о технической ошибке</option>
+                <option value="other">Другое предложение</option>
+              </select>
+            </div>
+            <div class="form__field">
+              <label class="form__label" for="fb-message">Сообщение (не менее 15 символов) *</label>
+              <textarea class="form__control" id="fb-message" rows="4" required minlength="15" placeholder="Опишите ваш запрос или предложение..." aria-describedby="err-message"></textarea>
+              <span class="form__error" id="err-message" role="alert"></span>
+            </div>
+            <div class="form__field">
+              <label style="display:flex; align-items:center; gap:8px; font-size:0.88rem; cursor:pointer;">
+                <input id="fb-consent" type="checkbox" required>
+                <span>Подтверждаю корректность введённых данных для регистрации обращения</span>
+              </label>
+              <span class="form__error" id="err-consent" role="alert"></span>
+            </div>
+            <div>
+              <button class="button button_variant_primary" type="submit">Отправить сообщение</button>
+            </div>
+            <div class="form__status" id="feedback-status" role="status" aria-live="polite"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="page__container">
+      <div class="footer__grid">
+        <div>
+          <h2 class="footer__heading">ЭнергоАтлас (EnergyScope)</h2>
+          <p style="margin:0; font-size:0.9rem; color:#cbd5e1;">Курсовая работа по дисциплине «WEB-Дизайн», направление «Бизнес-информатика».</p>
+        </div>
+        <div>
+          <h2 class="footer__heading">Навигация</h2>
+          <ul class="footer__list">
+            <li><a class="footer__link" href="./index.html">Главная</a></li>
+            <li><a class="footer__link" href="./sources.html">Источники</a></li>
+            <li><a class="footer__link" href="./countries.html">Страны</a></li>
+            <li><a class="footer__link" href="./calculator.html">Калькулятор</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer__heading">Ссылки</h2>
+          <ul class="footer__list">
+            <li><a class="footer__link" href="https://github.com/valedex/world-energy-structure" target="_blank" rel="noopener noreferrer">GitHub репозиторий</a></li>
+            <li><a class="footer__link" href="https://valedex.github.io/world-energy-structure/" target="_blank" rel="noopener noreferrer">GitHub Pages</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer__bottom">
+        <span>© 2026 ЭнергоАтлас</span>
+        <span>WAI-ARIA · Nested БЭМ · ES6+</span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="./scripts/about.js"></script>
+</body>
+</html>

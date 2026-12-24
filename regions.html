@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Региональный анализ мирового энергопотребления: сравнение 7 макрорегионов по объёмам, динамике 2000–2023 гг. и структуре источников.">
+  <title>Региональный анализ — ЭнергоАтлас</title>
+  <link rel="icon" type="image/svg+xml" href="./images/favicon.svg">
+  <link rel="stylesheet" href="./pages/index.css">
+</head>
+<body class="page">
+  <a class="skip-link" href="#main-content">Перейти к основному содержимому</a>
+
+  <header class="header">
+    <div class="page__container header__inner">
+      <a class="header__brand" href="./index.html">
+        <img class="header__logo" src="./images/favicon.svg" alt="" width="34" height="34">
+        <span>ЭнергоАтлас</span>
+      </a>
+      <nav class="header__nav" id="primary-nav" aria-label="Основная навигация">
+        <ul class="header__list">
+          <li><a class="header__link" href="./index.html">Главная</a></li>
+          <li><a class="header__link" href="./sources.html">Источники</a></li>
+          <li><a class="header__link" href="./countries.html">Страны</a></li>
+          <li><a class="header__link header__link_active" href="./regions.html" aria-current="page">Регионы</a></li>
+          <li><a class="header__link" href="./calculator.html">Калькулятор</a></li>
+          <li><a class="header__link" href="./methodology.html">Методология</a></li>
+          <li><a class="header__link" href="./about.html">О проекте</a></li>
+        </ul>
+      </nav>
+      <div class="header__actions">
+        <button class="button button_size_sm button_variant_ghost" id="theme-toggle" type="button" aria-pressed="false">☾ Тёмная</button>
+        <button class="header__burger" id="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Открыть меню">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page__main" id="main-content">
+    <section class="hero hero_compact">
+      <div class="page__container">
+        <span class="hero__badge">7 макрорегионов · Географическая структура спроса</span>
+        <h1 class="hero__title">Региональный анализ энергопотребления</h1>
+        <p class="hero__subtitle">Исследование глобального смещения центров энергоспроса, межрегионального неравенства по душевому потреблению и различий в траекториях энергетического перехода.</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="reg-charts-heading">
+      <div class="page__container">
+        <h2 class="section__title" id="reg-charts-heading" style="margin-bottom:20px;">Динамика и ресурсная структура макрорегионов</h2>
+        <div class="cards-grid cards-grid_cols_2">
+          <div class="chart-box">
+            <div class="chart-box__toolbar">
+              <h3 class="chart-box__title">Рост потребления: 2000 vs 2023 гг. (ТВт·ч)</h3>
+            </div>
+            <div class="chart-box__canvas-wrap">
+              <canvas id="regions-growth-chart" aria-label="Диаграмма сравнения регионального потребления энергии в 2000 и 2023 годах"></canvas>
+            </div>
+            <p class="chart-box__caption">АТР увеличил потребление в 2,6 раза, Ближний Восток — в 2,2 раза, Африка — в 2,1 раза, тогда как Европа сократила спрос на 9,1%.</p>
+          </div>
+
+          <div class="chart-box">
+            <div class="chart-box__toolbar">
+              <h3 class="chart-box__title">Ресурсный профиль регионов (2023 г., ТВт·ч)</h3>
+            </div>
+            <div class="chart-box__canvas-wrap">
+              <canvas id="regions-structure-chart" aria-label="Горизонтальная диаграмма ресурсной структуры макрорегионов"></canvas>
+            </div>
+            <p class="chart-box__caption">Отчётливо видна угольная специфика АТР, газоцентричность Евразии и Ближнего Востока, а также высокая доля ВИЭ в Латинской Америке и Европе.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section_surface_alt" aria-labelledby="reg-cards-heading">
+      <div class="page__container">
+        <div class="section__header">
+          <div>
+            <h2 class="section__title" id="reg-cards-heading">Энергетические профили семи макрорегионов</h2>
+            <p class="section__lead">Детализация ключевых показателей каждого региона с указанием крупнейших национальных рынков и структурных особенностей.</p>
+          </div>
+        </div>
+        <div class="cards-grid" id="regions-cards"></div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="reg-essay-heading">
+      <div class="page__container">
+        <article class="prose">
+          <h2 id="reg-essay-heading">Геоэкономические диспропорции мирового энергорынка</h2>
+          <p>Региональное распределение потребления первичной энергии демонстрирует глубокую асимметрию мировой экономики. В 2000 году Северная Америка (31 850 ТВт·ч) и Азиатско-Тихоокеанский регион (31 200 ТВт·ч) потребляли практически одинаковые объёмы энергии. Спустя два десятилетия АТР вырвался далеко вперёд, достигнув 80 860 ТВт·ч (47,0% общемирового объёма), в то время как спрос в Северной Америке стабилизировался на уровне 32 410 ТВт·ч, а в Европе снизился с 23 680 до 21 520 ТВт·ч вследствие деиндустриализации энергоёмких производств и системных программ повышения энергоэффективности.</p>
+          <p>Не менее выражен разрыв в душевом энергопотреблении, который выступает индикатором качества жизни и промышленного потенциала. Среднестатистический житель Северной Америки потребляет 64 200 кВт·ч первичной энергии в год, житель Евразии — 46 800 кВт·ч, Европы — 34 900 кВт·ч, тогда как в Африке этот показатель составляет лишь 4 150 кВт·ч — более чем в пятнадцать раз меньше североамериканского уровня. Преодоление энергетической бедности в странах Африки и Южной Азии станет одним из главных факторов роста мирового спроса в ближайшие десятилетия.</p>
+          <p>Одновременно региональные траектории энергоперехода принципиально различаются. Латинская Америка (34,8% ВИЭ) и Европа (21,7% ВИЭ) опираются на масштабную гидрогенерацию, биотопливо и ускоренное строительство ветровых и солнечных электростанций. Евразия и Ближний Восток сохраняют преимущественно углеводородный баланс (86,4% и 97,5% соответственно) за счёт доступности собственных запасов природного газа и нефти, постепенно дополняя энергосистемы проектами атомной и солнечной генерации.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="page__container">
+      <div class="footer__grid">
+        <div>
+          <h2 class="footer__heading">ЭнергоАтлас (EnergyScope)</h2>
+          <p style="margin:0; font-size:0.9rem; color:#cbd5e1;">Региональная аналитика мирового энергопотребления. Курсовая работа по «WEB-Дизайну».</p>
+        </div>
+        <div>
+          <h2 class="footer__heading">Навигация</h2>
+          <ul class="footer__list">
+            <li><a class="footer__link" href="./index.html">Главная</a></li>
+            <li><a class="footer__link" href="./sources.html">Источники</a></li>
+            <li><a class="footer__link" href="./countries.html">Страны</a></li>
+            <li><a class="footer__link" href="./calculator.html">Калькулятор</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer__heading">Информация</h2>
+          <ul class="footer__list">
+            <li><a class="footer__link" href="./methodology.html">Методология</a></li>
+            <li><a class="footer__link" href="./about.html">О проекте</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer__bottom">
+        <span>© 2026 ЭнергоАтлас</span>
+        <span>Источник: Energy Institute / Our World in Data</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./vendor/chart.umd.min.js"></script>
+  <script type="module" src="./scripts/regions.js"></script>
+</body>
+</html>

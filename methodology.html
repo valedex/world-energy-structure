@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Методология сбора, фильтрации и предварительной обработки датасета World Energy Consumption (Kaggle) в Google Colab, глоссарий и просмотр схем JSON.">
+  <title>Методология и датасет — ЭнергоАтлас</title>
+  <link rel="icon" type="image/svg+xml" href="./images/favicon.svg">
+  <link rel="stylesheet" href="./pages/index.css">
+</head>
+<body class="page">
+  <a class="skip-link" href="#main-content">Перейти к основному содержимому</a>
+
+  <header class="header">
+    <div class="page__container header__inner">
+      <a class="header__brand" href="./index.html">
+        <img class="header__logo" src="./images/favicon.svg" alt="" width="34" height="34">
+        <span>ЭнергоАтлас</span>
+      </a>
+      <nav class="header__nav" id="primary-nav" aria-label="Основная навигация">
+        <ul class="header__list">
+          <li><a class="header__link" href="./index.html">Главная</a></li>
+          <li><a class="header__link" href="./sources.html">Источники</a></li>
+          <li><a class="header__link" href="./countries.html">Страны</a></li>
+          <li><a class="header__link" href="./regions.html">Регионы</a></li>
+          <li><a class="header__link" href="./calculator.html">Калькулятор</a></li>
+          <li><a class="header__link header__link_active" href="./methodology.html" aria-current="page">Методология</a></li>
+          <li><a class="header__link" href="./about.html">О проекте</a></li>
+        </ul>
+      </nav>
+      <div class="header__actions">
+        <button class="button button_size_sm button_variant_ghost" id="theme-toggle" type="button" aria-pressed="false">☾ Тёмная</button>
+        <button class="header__burger" id="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Открыть меню">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page__main" id="main-content">
+    <section class="hero hero_compact">
+      <div class="page__container">
+        <span class="hero__badge">Kaggle → Google Colab (Python/pandas) → JSON API</span>
+        <h1 class="hero__title">Методология и подготовка данных</h1>
+        <p class="hero__subtitle">Описание исходного набора данных World Energy Consumption, критериев очистки и трансформации в Google Colab, а также глоссарий энергетической статистики.</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="meta-kpi-heading">
+      <div class="page__container">
+        <h2 class="section__title" id="meta-kpi-heading" style="margin-bottom:20px;">Параметры витрины данных</h2>
+        <div class="kpi-grid">
+          <article class="kpi-card">
+            <span class="kpi-card__label">Исходный CSV (Kaggle)</span>
+            <strong class="kpi-card__value">22 012 × 129</strong>
+            <span class="kpi-card__delta">~14,5 МБ (1900–2023 гг.)</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-card__label">Годовых срезов</span>
+            <strong class="kpi-card__value" id="meta-years">24</strong>
+            <span class="kpi-card__delta">Период 2000–2023 гг.</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-card__label">Отобрано стран</span>
+            <strong class="kpi-card__value" id="meta-countries">35</strong>
+            <span class="kpi-card__delta">Валидный 3-буквенный ISO</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-card__label">Охват мирового спроса</span>
+            <strong class="kpi-card__value" id="meta-coverage">~89%</strong>
+            <span class="kpi-card__delta">Оптимизированный JSON (~22 КБ)</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section_surface_alt" aria-labelledby="pipeline-heading">
+      <div class="page__container">
+        <article class="prose">
+          <h2 id="pipeline-heading">Конвейер предобработки датасета в Google Colab</h2>
+          <p>В качестве исходного массива данных выбран открытый набор <strong>World Energy Consumption</strong> с платформы Kaggle (составлен на основе агрегированных баз <em>Our World in Data</em>, <em>Energy Institute Statistical Review of World Energy</em> и <em>Ember</em>). Исходный файл <code>World Energy Consumption.csv</code> содержит более 22 тысяч строк и 129 столбцов объёмом около 14,5 МБ, что делает его прямую загрузку в клиентский браузер неэффективной и избыточной для статического хостинга GitHub Pages.</p>
+          <p>Для трансформации данных в облачной среде <strong>Google Colab</strong> (Python 3.10, библиотеки <code>pandas</code> и <code>numpy</code>) реализован воспроизводимый скрипт предобработки (<code>colab/energy_preprocessing.ipynb</code>), выполняющий пять последовательных операций:</p>
+          <ol>
+            <li><strong>Отбор атрибутов:</strong> из 129 исходных признаков отобраны 20 ключевых показателей (идентификаторы <code>iso_code</code>, <code>country</code>, <code>year</code>, макропараметры <code>population</code>, <code>gdp</code> и объёмы потребления по 8 видам энергоресурсов).</li>
+            <li><strong>Фильтрация временного горизонта:</strong> ограничение выборки интервалом 2000–2023 гг., поскольку статистика по ветровой и солнечной генерации за более ранние десятилетия фрагментарна и не отражает современный энергопереход.</li>
+            <li><strong>Разделение сущностей:</strong> в исходной таблице вперемешку присутствуют государства, континенты и доходные группы Всемирного банка. С помощью валидации 3-буквенного кода ISO (исключая префиксы <code>OWID_*</code>) выделены суверенные государства, а глобальные и макрорегиональные агрегаты вынесены в отдельные файлы.</li>
+            <li><strong>Обработка пропусков и расчёт производных метрик:</strong> пропуски (<code>NaN</code>) по новым видам ВИЭ при наличии валидного общего энергопотребления заменены нулями; рассчитаны доли ископаемого топлива, ВИЭ, низкоуглеродной генерации, темпы прироста к 2015 г. и доминирующий источник.</li>
+            <li><strong>Компактная сериализация в JSON:</strong> данные разбиты на четыре специализированных файла (<code>global-trends.json</code>, <code>countries.json</code>, <code>regions.json</code>, <code>sources.json</code>) суммарным объёмом около 22 КБ — уменьшение трафика более чем в 650 раз.</li>
+          </ol>
+
+          <h3>Глоссарий ключевых терминов энергетической статистики</h3>
+          <ul>
+            <li><strong>Первичная энергия (Primary Energy)</strong> — энергия, содержащаяся в природных ресурсах до их преобразования во вторичные формы (электроэнергию, тепло, нефтепродукты).</li>
+            <li><strong>Метод подстановки (Substitution Method)</strong> — стандарт Energy Institute и Our World in Data, при котором выработка АЭС и ВИЭ пересчитывается в эквивалент первичного топлива, необходимого тепловой электростанции с КПД ~38–40% для генерации того же объёма электроэнергии.</li>
+            <li><strong>Тераватт-час (ТВт·ч)</strong> — единица измерения энергии, равная 1 млрд кВт·ч или 3,6 петаджоуля (ПДж).</li>
+            <li><strong>Углеродоёмкость генерации (Carbon Intensity)</strong> — объём выбросов парниковых газов (в граммах CO₂-эквивалента) на один произведённый киловатт-час электроэнергии.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="schema-heading">
+      <div class="page__container">
+        <div class="prose">
+          <div class="chart-box__toolbar" style="margin-bottom:14px;">
+            <h2 id="schema-heading" style="margin:0;">Интерактивный просмотр структуры JSON-файлов</h2>
+            <div class="chart-box__controls">
+              <label class="filters__label" for="dataset-selector">Файл:</label>
+              <select class="filters__input" id="dataset-selector" style="width:auto;">
+                <option value="global-trends.json">data/global-trends.json</option>
+                <option value="countries.json">data/countries.json</option>
+                <option value="regions.json">data/regions.json</option>
+                <option value="sources.json">data/sources.json</option>
+              </select>
+            </div>
+          </div>
+          <p>Ниже отображается реальный фрагмент JSON, загружаемый асинхронно через <code>fetch()</code> непосредственно из каталога <code>data/</code> проекта.</p>
+          <pre><code id="json-preview">Загрузка JSON…</code></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="page__container">
+      <div class="footer__grid">
+        <div>
+          <h2 class="footer__heading">ЭнергоАтлас (EnergyScope)</h2>
+          <p style="margin:0; font-size:0.9rem; color:#cbd5e1;">Документация по подготовке и верификации данных мирового энергопотребления.</p>
+        </div>
+        <div>
+          <h2 class="footer__heading">Разделы</h2>
+          <ul class="footer__list">
+            <li><a class="footer__link" href="./index.html">Главная</a></li>
+            <li><a class="footer__link" href="./sources.html">Источники</a></li>
+            <li><a class="footer__link" href="./countries.html">Страны</a></li>
+            <li><a class="footer__link" href="./calculator.html">Калькулятор</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer__heading">Файлы данных</h2>
+          <ul class="footer__list">
+            <li><a class="footer__link" href="./data/global-trends.json">global-trends.json</a></li>
+            <li><a class="footer__link" href="./data/countries.json">countries.json</a></li>
+            <li><a class="footer__link" href="./data/regions.json">regions.json</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer__bottom">
+        <span>© 2026 ЭнергоАтлас</span>
+        <span>Предобработка выполнена в Google Colab</span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="./scripts/methodology.js"></script>
+</body>
+</html>

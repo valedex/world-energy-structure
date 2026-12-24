@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ЭнергоАтлас — интерактивный аналитический портал о структуре, динамике и региональных особенностях мирового энергопотребления за 2000–2023 гг.">
+  <title>ЭнергоАтлас — Структура мирового энергопотребления</title>
+  <link rel="icon" type="image/svg+xml" href="./images/favicon.svg">
+  <link rel="stylesheet" href="./pages/index.css">
+</head>
+<body class="page">
+  <a class="skip-link" href="#main-content">Перейти к основному содержимому</a>
+
+  <header class="header">
+    <div class="page__container header__inner">
+      <a class="header__brand" href="./index.html" aria-label="ЭнергоАтлас — на главную">
+        <img class="header__logo" src="./images/favicon.svg" alt="" width="34" height="34">
+        <span>ЭнергоАтлас</span>
+      </a>
+
+      <nav class="header__nav" id="primary-nav" aria-label="Основная навигация">
+        <ul class="header__list">
+          <li><a class="header__link header__link_active" href="./index.html" aria-current="page">Главная</a></li>
+          <li><a class="header__link" href="./sources.html">Источники</a></li>
+          <li><a class="header__link" href="./countries.html">Страны</a></li>
+          <li><a class="header__link" href="./regions.html">Регионы</a></li>
+          <li><a class="header__link" href="./calculator.html">Калькулятор</a></li>
+          <li><a class="header__link" href="./methodology.html">Методология</a></li>
+          <li><a class="header__link" href="./about.html">О проекте</a></li>
+        </ul>
+      </nav>
+
+      <div class="header__actions">
+        <button class="button button_size_sm button_variant_ghost" id="theme-toggle" type="button" aria-pressed="false">☾ Тёмная</button>
+        <button class="header__burger" id="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Открыть меню">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page__main" id="main-content">
+    <section class="hero">
+      <div class="page__container hero__inner">
+        <div>
+          <span class="hero__badge">Датасет Kaggle · 2000–2023 гг. · 35 экономик</span>
+          <h1 class="hero__title">Структура мирового энергопотребления и глобальный энергопереход</h1>
+          <p class="hero__subtitle">Интерактивный веб-портал для визуализации, сопоставления и экономического анализа мирового потребления первичной энергии в разрезе видов ресурсов, стран и макрорегионов мира.</p>
+          <div class="hero__actions">
+            <a class="button button_variant_primary" href="./countries.html">Открыть каталог стран</a>
+            <a class="button button_variant_secondary" href="./calculator.html">Запустить калькулятор</a>
+          </div>
+        </div>
+        <aside class="hero__summary" aria-label="Краткая справка по навигации">
+          <h2 style="margin:0 0 10px; font-size:1.05rem; color:#fff;">Как работать с порталом</h2>
+          <p style="margin:0 0 10px; font-size:0.9rem; color:#cbd5e1;">Все визуализации строятся динамически в браузере на основе предобработанных JSON-файлов открытого датасета <em>World Energy Consumption</em> (Energy Institute / Our World in Data).</p>
+          <ul style="margin:0; padding-left:18px; font-size:0.88rem; color:#e2e8f0;">
+            <li>Переключайте временной горизонт и единицы измерения на графиках.</li>
+            <li>Фильтруйте и закрепляйте страны для сравнения в <code>localStorage</code>.</li>
+            <li>Моделируйте углеродный след и сценарии энергоперехода до 2035 года.</li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="kpi-heading">
+      <div class="page__container">
+        <div class="section__header">
+          <div>
+            <h2 class="section__title" id="kpi-heading">Ключевые показатели мирового энергобаланса (2023 г.)</h2>
+            <p class="section__lead">Агрегированные индикаторы первичного энергопотребления, рассчитанные по методу подстановки (substitution method).</p>
+          </div>
+        </div>
+
+        <div class="kpi-grid" aria-live="polite">
+          <article class="kpi-card">
+            <span class="kpi-card__label">Мировое потребление</span>
+            <strong class="kpi-card__value" id="kpi-total">172 040 ТВт·ч</strong>
+            <span class="kpi-card__delta kpi-card__delta_trend_positive" id="kpi-total-delta">Загрузка динамики…</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-card__label">Ископаемое топливо</span>
+            <strong class="kpi-card__value" id="kpi-fossil">81,5%</strong>
+            <span class="kpi-card__delta kpi-card__delta_trend_warn" id="kpi-fossil-delta">Загрузка динамики…</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-card__label">Доля ВИЭ</span>
+            <strong class="kpi-card__value" id="kpi-renewables">14,4%</strong>
+            <span class="kpi-card__delta kpi-card__delta_trend_positive" id="kpi-renewables-delta">Загрузка динамики…</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-card__label">Низкоуглеродная энергия</span>
+            <strong class="kpi-card__value" id="kpi-lowcarbon">18,5%</strong>
+            <span class="kpi-card__delta" id="kpi-lowcarbon-delta">Загрузка динамики…</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section_surface_alt" aria-labelledby="trend-heading">
+      <div class="page__container">
+        <div class="chart-box">
+          <div class="chart-box__toolbar">
+            <h2 class="chart-box__title" id="trend-heading">Динамика мирового потребления первичной энергии по источникам</h2>
+            <div class="chart-box__controls" role="group" aria-label="Настройки графика">
+              <button class="button button_size_sm button_variant_primary" type="button" data-range="2000">2000–2023</button>
+              <button class="button button_size_sm button_variant_ghost" type="button" data-range="2010">2010–2023</button>
+              <button class="button button_size_sm button_variant_ghost" type="button" data-range="2015">2015–2023</button>
+              <button class="button button_size_sm button_variant_primary" type="button" data-mode="twh">ТВт·ч</button>
+              <button class="button button_size_sm button_variant_ghost" type="button" data-mode="share">Доли %</button>
+            </div>
+          </div>
+          <div class="chart-box__canvas-wrap">
+            <canvas id="global-trend-chart" aria-label="Диаграмма динамики мирового энергопотребления по источникам"></canvas>
+          </div>
+          <p class="chart-box__caption">Источник: обработанные данные World Energy Consumption (Kaggle / Energy Institute Statistical Review). Наведите курсор на любой год для просмотра точной детализации по восьми видам ресурсов.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="leaders-heading">
+      <div class="page__container">
+        <div class="section__header">
+          <div>
+            <h2 class="section__title" id="leaders-heading">Крупнейшие потребители энергии в мире</h2>
+            <p class="section__lead">Шесть ведущих экономик формируют свыше 58% глобального спроса на первичную энергию. Полный список с фильтрацией доступен в разделе «Страны».</p>
+          </div>
+          <a class="button button_variant_secondary" href="./countries.html">Все 35 стран →</a>
+        </div>
+        <div class="cards-grid" id="home-top-countries"></div>
+      </div>
+    </section>
+
+    <section class="section section_surface_alt" aria-labelledby="overview-heading">
+      <div class="page__container">
+        <article class="prose">
+          <h2 id="overview-heading">Экономический контекст трансформации мирового энергобаланса</h2>
+          <p>Структура мирового энергопотребления является одним из фундаментальных макроэкономических индикаторов, отражающих темпы индустриализации, технологическую зрелость национальных хозяйств и динамику глобального энергетического перехода. За период с 2000 по 2023 год суммарное мировое потребление первичной энергии возросло со 109,99 тыс. ТВт·ч до 172,04 тыс. ТВт·ч — прирост составил 56,4%. При этом география спроса претерпела кардинальные изменения: если на рубеже XXI века доминировали страны Организации экономического сотрудничества и развития (ОЭСР), то сегодня ключевым драйвером выступает Азиатско-Тихоокеанский регион, на который приходится почти половина мирового энергопотребления.</p>
+          <p>Несмотря на рекордные объёмы инвестиций в возобновляемые источники энергии (ВИЭ), ископаемое топливо сохраняет доминирующую позицию, обеспечивая 81,5% первичного баланса. Нефть остаётся основой транспортного сектора и нефтехимии (31,7%), уголь продолжает играть решающую роль в электрогенерации и металлургии развивающейся Азии (26,5%), а природный газ выступает гибким переходным энергоносителем (23,3%). Вместе с тем структура прироста мощностей стремительно меняется: совокупная доля ветровой и солнечной генерации за последнее десятилетие увеличилась более чем в четыре раза, а общие объёмы низкоуглеродной энергетики (ВИЭ и атомные электростанции) достигли 18,5% первичного потребления.</p>
+          <h3>Навигация по аналитическим разделам портала</h3>
+          <ul>
+            <li><strong>Источники энергии</strong> — детальное сопоставление восьми первичных энергоносителей по объёмам, темпам среднегодового роста (CAGR), углеродному следу и приведённой стоимости генерации (LCOE).</li>
+            <li><strong>Страны и рейтинги</strong> — интерактивная витрина по 35 крупнейшим экономикам мира с поиском, многопараметрической фильтрацией, сортировкой, пагинацией и графиком сравнения избранных государств.</li>
+            <li><strong>Региональный анализ</strong> — исследование диспропорций между семью макрорегионами планеты: от энергоизбыточной Северной Америки до энергодефицитной Африки.</li>
+            <li><strong>Энергокалькулятор</strong> — инструмент для оценки углеродного следа предприятия или домохозяйства с учётом реального энергобаланса выбранной страны и сценарный симулятор до 2035 года.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="page__container">
+      <div class="footer__grid">
+        <div>
+          <h2 class="footer__heading">ЭнергоАтлас (EnergyScope)</h2>
+          <p style="margin:0; font-size:0.9rem; color:#cbd5e1;">Учебный аналитический веб-портал по дисциплине «WEB-Дизайн» (направление «Бизнес-информатика»). Разработан с применением семантического HTML5, Nested БЭМ, CSS Grid/Flexbox и Chart.js.</p>
+        </div>
+        <div>
+          <h2 class="footer__heading">Разделы портала</h2>
+          <ul class="footer__list">
+            <li><a class="footer__link" href="./sources.html">Источники энергии</a></li>
+            <li><a class="footer__link" href="./countries.html">Страны и рейтинги</a></li>
+            <li><a class="footer__link" href="./regions.html">Региональный анализ</a></li>
+            <li><a class="footer__link" href="./calculator.html">Энергокалькулятор</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer__heading">Данные и документация</h2>
+          <ul class="footer__list">
+            <li><a class="footer__link" href="./methodology.html">Методология и датасет</a></li>
+            <li><a class="footer__link" href="./about.html">О проекте и контакты</a></li>
+            <li><a class="footer__link" href="https://github.com/valedex/world-energy-structure" target="_blank" rel="noopener noreferrer">Репозиторий на GitHub</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer__bottom">
+        <span>© 2026 ЭнергоАтлас · Курсовая работа по дисциплине «WEB-Дизайн»</span>
+        <span>Источник данных: World Energy Consumption (Kaggle / Our World in Data)</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./vendor/chart.umd.min.js"></script>
+  <script type="module" src="./scripts/home.js"></script>
+</body>
+</html>
