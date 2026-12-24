@@ -10,7 +10,13 @@ async function init() {
     try {
       const data = await fetchJson(`./data/${file}`);
       const sample = Array.isArray(data.countries)
-        ? { year: data.year, total_records: data.countries.length, sample: data.countries.slice(0, 2) }
+        ? {
+            year: data.year,
+            total_countries: data.totalCount,
+            primary_ei_count: data.primaryCount,
+            coverage_pct: data.coveragePct,
+            sample: data.countries.slice(0, 2),
+          }
         : Array.isArray(data.years)
           ? { meta: data.meta, total_years: data.years.length, sample: [data.years[0], data.years[data.years.length - 1]] }
           : Array.isArray(data.regions)
@@ -31,11 +37,10 @@ async function init() {
       fetchJson('./data/global-trends.json'),
       fetchJson('./data/countries.json'),
     ]);
+    document.getElementById('meta-raw').textContent = `${formatNumber(trends.meta.rawRows)} × ${trends.meta.rawCols}`;
     document.getElementById('meta-years').textContent = String(trends.years.length);
-    document.getElementById('meta-countries').textContent = String(countries.countries.length);
-    const total35 = countries.countries.reduce((acc, c) => acc + c.totalTwh, 0);
-    const world2023 = trends.years[trends.years.length - 1].total;
-    document.getElementById('meta-coverage').textContent = `${formatNumber((total35 / world2023) * 100, 1)}%`;
+    document.getElementById('meta-countries').textContent = String(countries.totalCount);
+    document.getElementById('meta-coverage').textContent = `${formatNumber(countries.coveragePct, 1)}%`;
   } catch (err) {
     console.error(err);
   }

@@ -9,11 +9,11 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-RAW_CSV = Path("World Energy Consumption.csv")
+RAW_CSV = Path("World Energy Consumption.csv")  # owid-energy-data.csv (23 377 строк x 130 столбцов)
 OUT_DIR = Path("data")
 OUT_DIR.mkdir(exist_ok=True)
 
-# 1. Загрузка исходного CSV-файла (~22 012 строк x 129 столбцов, ~14.5 МБ)
+# 1. Загрузка исходного CSV-файла
 df = pd.read_csv(RAW_CSV)
 print(f"Исходный размер датасета: {df.shape[0]} строк, {df.shape[1]} столбцов")
 
@@ -38,6 +38,9 @@ SELECTED_COLUMNS = [
     "fossil_share_energy",
     "renewables_share_energy",
     "low_carbon_share_energy",
+    "fossil_share_elec",
+    "renewables_share_elec",
+    "low_carbon_share_elec",
     "carbon_intensity_elec",
 ]
 df = df[[c for c in SELECTED_COLUMNS if c in df.columns]].copy()
@@ -45,7 +48,7 @@ df = df[[c for c in SELECTED_COLUMNS if c in df.columns]].copy()
 # 3. Фильтрация временного горизонта (2000–2023 гг.)
 df = df[(df["year"] >= 2000) & (df["year"] <= 2023)]
 
-# 4. Очистка пропусков для новых видов ВИЭ (NaN -> 0 при наличии общего потребления)
+# 4. Очистка пропусков для видов генерации (NaN -> 0 при наличии общего потребления)
 energy_cols = [
     "oil_consumption",
     "coal_consumption",
@@ -73,14 +76,6 @@ world["yoy_growth"] = world["yoy_growth"].fillna(2.4).round(1)
 global_records = []
 for _, row in world.iterrows():
     total = float(row["primary_energy_consumption"])
-    fossil = float(row["oil_consumption"] + row["coal_consumption"] + row["gas_consumption"])
-    renew = float(
-        row["hydro_consumption"]
-        + row["wind_consumption"]
-        + row["solar_consumption"]
-        + row["other_renewables"]
-    )
-    nuclear = float(row["nuclear_consumption"])
     global_records.append(
         {
             "year": int(row["year"]),
@@ -88,41 +83,43 @@ for _, row in world.iterrows():
             "coal": round(float(row["coal_consumption"])),
             "gas": round(float(row["gas_consumption"])),
             "hydro": round(float(row["hydro_consumption"])),
-            "nuclear": round(nuclear),
+            "nuclear": round(float(row["nuclear_consumption"])),
             "wind": round(float(row["wind_consumption"])),
             "solar": round(float(row["solar_consumption"])),
             "other_renewables": round(float(row["other_renewables"])),
             "total": round(total),
-            "fossil_share": round(fossil / total * 100, 1) if total else 0.0,
-            "renewables_share": round(renew / total * 100, 1) if total else 0.0,
-            "low_carbon_share": round((renew + nuclear) / total * 100, 1) if total else 0.0,
+            "fossil_share": round(float(row["fossil_share_energy"]), 1),
+            "renewables_share": round(float(row["renewables_share_energy"]), 1),
+            "low_carbon_share": round(float(row["low_carbon_share_energy"]), 1),
             "yoy_growth": float(row["yoy_growth"]),
         }
     )
 
-# 6. Выделение среза по 35 ведущим странам за 2023 год (наличие валидного 3-буквенного iso_code)
+# 6. Выделение полного мирового среза за 2023 год по всем странам с валидным ISO-3 (исключая ATA, ANT)
 countries_only = df[
     df["iso_code"].notna()
     & (df["iso_code"].str.len() == 3)
+    & (~df["iso_code"].isin(["ATA", "ANT"]))
     & (~df["iso_code"].str.startswith("OWID"))
 ].copy()
 
 c2023 = (
-    countries_only[countries_only["year"] == 2023]
-    .dropna(subset=["primary_energy_consumption"])
+    countries_only[
+        (countries_only["year"] == 2023)
+        & (countries_only["primary_energy_consumption"].notna())
+        & (countries_only["primary_energy_consumption"] > 0)
+    ]
     .sort_values("primary_energy_consumption", ascending=False)
-    .head(35)
+    .copy()
 )
 
-# Расчёт динамики 2015–2023 гг.
-c2015 = countries_only[countries_only["year"] == 2015].set_index("iso_code")[
-    "primary_energy_consumption"
-]
+# Покрытие мирового энергопотребления: 210 стран и территорий (99.4% мирового спроса)
+coverage = c2023["primary_energy_consumption"].sum() / world.iloc[-1]["primary_energy_consumption"] * 100
+print(f"Отобрано стран и территорий для веб-витрины: {len(c2023)}")
+print(f"Из них с полным первичным разложением Energy Institute: {c2023['fossil_share_energy'].notna().sum()}")
+print(f"Покрытие мирового энергопотребления: {coverage:.1f}%")
 
-print(f"Отобрано стран для веб-витрины: {len(c2023)}")
-print(f"Покрытие мирового энергопотребления: {c2023['primary_energy_consumption'].sum() / world.iloc[-1]['primary_energy_consumption'] * 100:.1f}%")
-
-# 7. Сохранение компактного JSON
+# 7. Сохранение компактных JSON-файлов
 with open(OUT_DIR / "global-trends.json", "w", encoding="utf-8") as f:
     json.dump({"years": global_records}, f, ensure_ascii=False, indent=2)
 

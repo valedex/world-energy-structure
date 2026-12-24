@@ -1,0 +1,6 @@
+.pagination__ellipsis {
+  padding: 0 6px;
+  color: var(--color-text-light);
+  font-size: 0.9rem;
+  user-select: none;
+}

@@ -42,7 +42,7 @@ export const storage = {
     }
   },
   getBookmarks() {
-    return readJson(STORAGE_KEYS.BOOKMARKS, ['CHN', 'USA', 'RUS', 'DEU']);
+    return readJson(STORAGE_KEYS.BOOKMARKS, ['CHN', 'USA', 'RUS', 'DEU', 'MDA']);
   },
   setBookmarks(list) {
     writeJson(STORAGE_KEYS.BOOKMARKS, list);
@@ -53,6 +53,8 @@ export const storage = {
       region: 'all',
       source: 'all',
       minRenewables: 0,
+      onlyBookmarked: false,
+      onlyPrimary: false,
       sortBy: 'totalTwh',
       sortDir: 'desc',
       pageSize: 10,

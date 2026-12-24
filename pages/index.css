@@ -97,3 +97,14 @@
 @import url(../blocks/footer/__list/footer__list.css);
 @import url(../blocks/footer/__link/footer__link.css);
 @import url(../blocks/footer/__bottom/footer__bottom.css);
+@import url(../blocks/modal/modal.css);
+@import url(../blocks/modal/_open/modal_open.css);
+@import url(../blocks/modal/__dialog/modal__dialog.css);
+@import url(../blocks/modal/__header/modal__header.css);
+@import url(../blocks/modal/__title/modal__title.css);
+@import url(../blocks/modal/__close/modal__close.css);
+@import url(../blocks/modal/__body/modal__body.css);
+@import url(../blocks/modal/__chart-wrap/modal__chart-wrap.css);
+@import url(../blocks/pagination/__ellipsis/pagination__ellipsis.css);
+@import url(../blocks/data-table/__country-btn/data-table__country-btn.css);
+@import url(../blocks/filters/__toggles/filters__toggles.css);

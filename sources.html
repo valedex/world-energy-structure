@@ -52,6 +52,7 @@
             <div class="chart-box__toolbar">
               <h3 class="chart-box__title">Срез за <span id="year-display">2023</span> год</h3>
               <div class="chart-box__controls">
+                <button class="button button_size_sm button_variant_secondary" id="year-play-btn" type="button" aria-pressed="false">▶ 2000→2023</button>
                 <label class="filters__label" for="year-slider">Год:</label>
                 <input id="year-slider" type="range" min="2000" max="2023" value="2023" aria-label="Выбор года для диаграммы структуры">
               </div>
@@ -93,7 +94,37 @@
       </div>
     </section>
 
-    <section class="section" aria-labelledby="sources-analysis-heading">
+    <section class="section" aria-labelledby="sources-table-heading">
+      <div class="page__container">
+        <div class="section__header">
+          <div>
+            <h2 class="section__title" id="sources-table-heading">Сводная таблица характеристик первичных энергоносителей</h2>
+            <p class="section__lead">Сопоставление объёмов 2000 и 2023 гг., долей мирового баланса, темпов роста (CAGR), углеродного следа (IPCC) и приведённой стоимости (LCOE).</p>
+          </div>
+        </div>
+        <div class="data-table">
+          <div class="data-table__scroll">
+            <table class="data-table__table">
+              <thead>
+                <tr>
+                  <th class="data-table__head-cell" scope="col">Источник энергии</th>
+                  <th class="data-table__head-cell" scope="col">Категория</th>
+                  <th class="data-table__head-cell" scope="col">2000 г., ТВт·ч</th>
+                  <th class="data-table__head-cell" scope="col">2023 г., ТВт·ч</th>
+                  <th class="data-table__head-cell" scope="col">Доля 2023</th>
+                  <th class="data-table__head-cell" scope="col">CAGR (10 лет)</th>
+                  <th class="data-table__head-cell" scope="col">CO₂, г/кВт·ч</th>
+                  <th class="data-table__head-cell" scope="col">LCOE</th>
+                </tr>
+              </thead>
+              <tbody id="sources-summary-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section_surface_alt" aria-labelledby="sources-analysis-heading">
       <div class="page__container">
         <article class="prose">
           <h2 id="sources-analysis-heading">Технико-экономические особенности первичных энергоносителей</h2>

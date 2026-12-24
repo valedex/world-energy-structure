@@ -7,6 +7,7 @@ let selectedCategory = 'all';
 let selectedYear = 2023;
 let mixChart = null;
 let compareChart = null;
+let playTimer = null;
 
 function badgeClass(category) {
   if (category === 'renewable') return 'badge_type_renewable';
@@ -42,6 +43,26 @@ function renderSourceCards() {
     .join('');
 }
 
+function renderSourcesTable() {
+  const tbody = document.getElementById('sources-summary-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = sourcesList
+    .map(
+      (s) => `
+      <tr class="data-table__row">
+        <td class="data-table__cell"><strong>${s.name}</strong></td>
+        <td class="data-table__cell"><span class="badge ${badgeClass(s.category)}">${s.categoryLabel}</span></td>
+        <td class="data-table__cell data-table__cell_num">${formatNumber(s.twh2000)}</td>
+        <td class="data-table__cell data-table__cell_num">${formatNumber(s.twh2023)}</td>
+        <td class="data-table__cell data-table__cell_num"><strong>${formatNumber(s.share2023, 1)}%</strong></td>
+        <td class="data-table__cell data-table__cell_num">${s.cagr10y > 0 ? '+' : ''}${formatNumber(s.cagr10y, 1)}%</td>
+        <td class="data-table__cell data-table__cell_num">${s.co2Intensity}</td>
+        <td class="data-table__cell">${s.lcoe}</td>
+      </tr>`
+    )
+    .join('');
+}
+
 function renderYearMixChart() {
   const row = yearsList.find((y) => y.year === selectedYear) || yearsList[yearsList.length - 1];
   const themeColors = getChartColors();
@@ -54,7 +75,13 @@ function renderYearMixChart() {
   const colors = sourcesList.map((s) => s.color);
 
   const ctx = document.getElementById('sources-mix-chart');
-  if (mixChart) mixChart.destroy();
+  if (mixChart) {
+    mixChart.data.datasets[0].data = values;
+    mixChart.options.plugins.legend.labels.color = themeColors.text;
+    mixChart.update();
+    return;
+  }
+
   mixChart = new Chart(ctx, {
     type: 'doughnut',
     data: {
@@ -69,7 +96,8 @@ function renderYearMixChart() {
         tooltip: {
           callbacks: {
             label: (c) => {
-              const pct = ((c.parsed / row.total) * 100).toFixed(1);
+              const curRow = yearsList.find((y) => y.year === selectedYear) || yearsList[yearsList.length - 1];
+              const pct = ((c.parsed / curRow.total) * 100).toFixed(1);
               return ` ${c.label}: ${formatNumber(c.parsed)} ТВт·ч (${pct}%)`;
             },
           },
@@ -120,6 +148,34 @@ function renderCompareChart() {
   });
 }
 
+function togglePlayback(btn, slider) {
+  if (playTimer) {
+    clearInterval(playTimer);
+    playTimer = null;
+    btn.textContent = '▶ 2000→2023';
+    btn.setAttribute('aria-pressed', 'false');
+    return;
+  }
+  if (selectedYear >= 2023) selectedYear = 2000;
+  btn.textContent = '❚❚ Пауза';
+  btn.setAttribute('aria-pressed', 'true');
+  slider.value = String(selectedYear);
+  renderYearMixChart();
+
+  playTimer = setInterval(() => {
+    selectedYear += 1;
+    if (selectedYear > 2023) {
+      clearInterval(playTimer);
+      playTimer = null;
+      selectedYear = 2023;
+      btn.textContent = '▶ 2000→2023';
+      btn.setAttribute('aria-pressed', 'false');
+    }
+    slider.value = String(selectedYear);
+    renderYearMixChart();
+  }, 450);
+}
+
 async function init() {
   initCommonUI();
   try {
@@ -131,6 +187,7 @@ async function init() {
     yearsList = trendData.years;
 
     renderSourceCards();
+    renderSourcesTable();
     renderYearMixChart();
     renderCompareChart();
 
@@ -151,7 +208,16 @@ async function init() {
       renderYearMixChart();
     });
 
+    const playBtn = document.getElementById('year-play-btn');
+    if (playBtn) {
+      playBtn.addEventListener('click', () => togglePlayback(playBtn, slider));
+    }
+
     window.addEventListener('energyscope:themechange', () => {
+      if (mixChart) {
+        mixChart.destroy();
+        mixChart = null;
+      }
       renderYearMixChart();
       renderCompareChart();
     });

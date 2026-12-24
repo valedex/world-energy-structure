@@ -38,9 +38,9 @@
   <main class="page__main" id="main-content">
     <section class="hero hero_compact">
       <div class="page__container">
-        <span class="hero__badge">Срез 2023 года · Покрытие &gt;89% мирового потребления</span>
+        <span class="hero__badge" id="countries-hero-badge">Срез 2023 года · 210 стран и территорий · Покрытие 99,4% мира</span>
         <h1 class="hero__title">Интерактивный каталог стран и рейтинги</h1>
-        <p class="hero__subtitle">Ищите государства по названию или ISO-коду, фильтруйте по макрорегиону, доминирующему источнику и порогу ВИЭ, сортируйте столбцы и закрепляйте до 8 стран для визуального сопоставления.</p>
+        <p class="hero__subtitle">Ищите любое из 210 государств по русскому или английскому названию и ISO-коду, фильтруйте по макрорегиону, источнику и порогу ВИЭ, нажимайте на название страны для детальной диаграммы, закрепляйте до 8 стран для сравнения и экспортируйте выборку в CSV.</p>
       </div>
     </section>
 
@@ -71,15 +71,17 @@
               <option value="10">10</option>
               <option value="15">15</option>
               <option value="25">25</option>
+              <option value="50">50</option>
             </select>
+            <button class="button button_size_sm button_variant_primary" id="export-csv" type="button">⬇ Экспорт CSV</button>
             <button class="button button_size_sm button_variant_secondary" id="reset-filters" type="button">Сбросить фильтры</button>
           </div>
         </div>
 
         <form class="filters" aria-label="Фильтры таблицы стран" onsubmit="return false;">
           <div class="filters__group">
-            <label class="filters__label" for="filter-search">Поиск (страна или ISO)</label>
-            <input class="filters__input" id="filter-search" type="search" placeholder="Например: Россия, CHN, Германия">
+            <label class="filters__label" for="filter-search">Поиск (RU / EN / ISO)</label>
+            <input class="filters__input" id="filter-search" type="search" placeholder="Например: Молдова, Russia, CHN">
           </div>
           <div class="filters__group">
             <label class="filters__label" for="filter-region">Макрорегион</label>
@@ -96,11 +98,24 @@
               <option value="Природный газ">Природный газ</option>
               <option value="Атомная энергия">Атомная энергия</option>
               <option value="Гидроэнергия">Гидроэнергия</option>
+              <option value="Ветер">Ветер</option>
+              <option value="Солнце">Солнце</option>
+              <option value="Био и прочие ВИЭ">Био и прочие ВИЭ</option>
             </select>
           </div>
           <div class="filters__group">
             <label class="filters__label" for="filter-renew">Минимальная доля ВИЭ: <strong id="filter-renew-val">0%</strong></label>
-            <input id="filter-renew" type="range" min="0" max="70" step="5" value="0">
+            <input id="filter-renew" type="range" min="0" max="80" step="5" value="0">
+          </div>
+          <div class="filters__toggles">
+            <label class="filters__check">
+              <input id="filter-bookmarked" type="checkbox">
+              <span>Показать только избранные (★)</span>
+            </label>
+            <label class="filters__check">
+              <input id="filter-primary" type="checkbox">
+              <span>Только полный первичный баланс Energy Institute (79 стран)</span>
+            </label>
           </div>
         </form>
 
@@ -134,13 +149,37 @@
       <div class="page__container">
         <article class="prose">
           <h2 id="countries-notes-heading">Интерпретация страновых рейтингов и душевого энергопотребления</h2>
-          <p>Сравнение государств по абсолютному и душевому потреблению первичной энергии выявляет существенные структурные контрасты мировой экономики. Китай и США совокупно формируют свыше 42% мирового энергопотребления (47 420 и 26 190 ТВт·ч соответственно), однако душевой показатель в США (77 030 кВт·ч на человека) более чем вдвое превосходит китайский (33 260 кВт·ч) и в десять раз превышает уровень Индии (7 590 кВт·ч). Наивысшее душевое потребление характерно для нефтегазовых экспортёров Ближнего Востока (ОАЭ — 152,6 тыс. кВт·ч, Саудовская Аравия — 84,6 тыс. кВт·ч) и северных стран с энергоёмкой промышленностью и холодным климатом (Норвегия — 100,9 тыс. кВт·ч, Канада — 97,0 тыс. кВт·ч, Россия — 60,4 тыс. кВт·ч).</p>
-          <p>Отдельного внимания заслуживает классификация стран по степени декарбонизации первичного баланса. Лидерами по доле возобновляемых источников выступают Норвегия (72,1% за счёт уникального гидроэнергетического потенциала), Швеция (51,5%) и Бразилия (51,3%, комбинирующая ГЭС, ветрогенерацию и биотопливо). Франция демонстрирует альтернативный путь низкоуглеродного развития: при доле ВИЭ 15,7% суммарная доля безуглеродной энергии достигает 51,0% благодаря мощному парку атомных электростанций, что обеспечивает один из самых низких в мире показателей углеродоёмкости электроэнергии (58 г CO₂/кВт·ч).</p>
-          <p><strong>Инструкция по работе с каталогом:</strong> нажимайте на заголовки столбцов со стрелкой ↕ для смены направления сортировки. Для добавления страны на верхнюю диаграмму нажмите символ звёздочки (☆) в первом столбце — ваш выбор сохранится при перезагрузке страницы.</p>
+          <p>Сравнение государств по абсолютному и душевому потреблению первичной энергии выявляет существенные структурные контрасты мировой экономики. Китай и США совокупно формируют свыше 42% мирового энергопотребления (47 072 и 26 217 ТВт·ч соответственно), однако душевой показатель в США (76 327 кВт·ч на человека) более чем вдвое превосходит китайский (33 089 кВт·ч) и в десять раз превышает уровень Индии (7 529 кВт·ч). Наивысшее душевое потребление характерно для стран с энергоёмкой промышленностью, холодным климатом или нефтегазовой специализацией (Исландия — 165,3 тыс. кВт·ч, Катар — 196 тыс. кВт·ч, Норвегия — 99,9 тыс. кВт·ч, Канада — 97,9 тыс. кВт·ч, Россия — 60,2 тыс. кВт·ч).</p>
+          <p>Отдельного внимания заслуживает классификация стран по степени декарбонизации энергобаланса. Лидерами по доле возобновляемых источников в первичном балансе выступают Исландия (81,8% за счёт ГЭС и геотермальной энергии), Норвегия (70,8%), Швеция (51,9%) и Бразилия (48,9%). Франция демонстрирует альтернативный путь низкоуглеродного развития: при доле ВИЭ 15,9% суммарная доля безуглеродной энергии достигает 50,7% благодаря парку атомных электростанций, что обеспечивает один из самых низких в мире показателей углеродоёмкости электроэнергии (53 г CO₂/кВт·ч).</p>
+          <p><strong>Инструкция по работе с каталогом:</strong> нажимайте на заголовки столбцов со стрелкой ↕ для смены сортировки, кликайте по названию любой из 210 стран для открытия модального окна с её детальной структурой энергоресурсов, отмечайте звёздочкой (☆) до 8 стран для сравнения на верхнем графике и выгружайте отфильтрованную выборку кнопкой «Экспорт CSV».</p>
         </article>
       </div>
     </section>
   </main>
+
+  <div class="modal" id="country-modal" role="dialog" aria-modal="true" aria-labelledby="modal-country-title" aria-hidden="true">
+    <div class="modal__dialog">
+      <div class="modal__header">
+        <div>
+          <h2 class="modal__title" id="modal-country-title">Профиль страны</h2>
+          <p class="card__text" id="modal-country-sub"></p>
+        </div>
+        <button class="modal__close" id="modal-close-btn" type="button" aria-label="Закрыть окно">✕</button>
+      </div>
+      <div class="modal__body">
+        <div class="card__metrics" style="border-top:none; padding-top:0; margin-top:0;">
+          <div><span class="card__metric-label">Первичная энергия (2023)</span><span class="card__metric-value" id="modal-total">—</span></div>
+          <div><span class="card__metric-label">На душу населения</span><span class="card__metric-value" id="modal-percap">—</span></div>
+          <div><span class="card__metric-label">Углеродоёмкость сети</span><span class="card__metric-value" id="modal-ci">—</span></div>
+          <div><span class="card__metric-label">Динамика 2015–2023</span><span class="card__metric-value" id="modal-change">—</span></div>
+        </div>
+        <div class="modal__chart-wrap">
+          <canvas id="modal-country-chart" aria-label="Структура источников выбранной страны"></canvas>
+        </div>
+        <p class="chart-box__caption" id="modal-scope-note" style="margin:0;"></p>
+      </div>
+    </div>
+  </div>
 
   <footer class="footer">
     <div class="page__container">

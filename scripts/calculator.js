@@ -4,6 +4,8 @@ import { initCommonUI, getChartColors } from './ui.js';
 
 let countries = [];
 let projectionChart = null;
+let breakdownChart = null;
+let lastResultText = '';
 
 function setFieldError(inputId, errorId, message) {
   const input = document.getElementById(inputId);
@@ -22,8 +24,12 @@ function setFieldError(inputId, errorId, message) {
 function renderHistory() {
   const history = storage.getCalcHistory();
   const listEl = document.getElementById('calc-history');
+  const clearBtn = document.getElementById('clear-history-btn');
+  if (clearBtn) clearBtn.hidden = history.length === 0;
+
   if (!history.length) {
-    listEl.innerHTML = '<p class="card__text">Сохранённых расчётов пока нет. Выполните расчёт, и результат автоматически сохранится в <code>localStorage</code>.</p>';
+    listEl.innerHTML =
+      '<p class="card__text">Сохранённых расчётов пока нет. Выполните расчёт, и результат автоматически сохранится в <code>localStorage</code>.</p>';
     return;
   }
   listEl.innerHTML = history
@@ -34,7 +40,7 @@ function renderHistory() {
           <strong>${item.countryName} · ${formatNumber(item.kwh)} кВт·ч/год</strong>
           <button type="button" class="button button_size_sm button_variant_ghost" data-del="${idx}">Удалить</button>
         </div>
-        <p class="card__text">CO₂: <strong>${formatNumber(item.co2Tons, 2)} т/год</strong> · Эквивалент: ${formatNumber(item.toe, 2)} т н.э. · Доля ВИЭ: ${item.customRenew}% (${item.date})</p>
+        <p class="card__text">CO₂: <strong>${formatNumber(item.co2Tons, 2)} т/год</strong> · Эквивалент: ${formatNumber(item.toe, 2)} т н.э. · Свои ВИЭ: ${item.customRenew}% (${item.date})</p>
       </div>`
     )
     .join('');
@@ -45,6 +51,46 @@ function renderHistory() {
       storage.setCalcHistory(next);
       renderHistory();
     });
+  });
+}
+
+function renderBreakdownChart(country, customRenew) {
+  const ctx = document.getElementById('calc-breakdown-chart');
+  if (!ctx) return;
+  if (breakdownChart) breakdownChart.destroy();
+  const themeColors = getChartColors();
+
+  const gridPart = (100 - customRenew) / 100;
+  const fossilPct = Number((country.fossilShare * gridPart).toFixed(1));
+  const gridRenewPct = Number((country.renewablesShare * gridPart).toFixed(1));
+  const nuclearPct = Number((Math.max(0, country.lowCarbonShare - country.renewablesShare) * gridPart).toFixed(1));
+  const userRenewPct = Number(customRenew.toFixed(1));
+
+  breakdownChart = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: ['Ископаемое топливо (сеть)', 'ВИЭ энергосети', 'АЭС энергосети', 'Собственные ВИЭ / сертификаты'],
+      datasets: [
+        {
+          data: [fossilPct, gridRenewPct, nuclearPct, userRenewPct],
+          backgroundColor: ['#475569', '#0284c7', '#7c3aed', '#0d9488'],
+          borderWidth: 2,
+          borderColor: '#ffffff',
+        },
+      ],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'right', labels: { color: themeColors.text, boxWidth: 11, font: { size: 11 } } },
+        tooltip: {
+          callbacks: {
+            label: (c) => ` ${c.label}: ${formatNumber(c.parsed, 1)}%`,
+          },
+        },
+      },
+    },
   });
 }
 
@@ -75,7 +121,6 @@ function runFootprintCalc(saveToStorage = true) {
 
   const country = countries.find((c) => c.iso === iso) || countries[0];
   const kwh = unit === 'mwh' ? numVal * 1000 : numVal;
-  // Корректировка углеродной интенсивности с учётом пользовательской доли ВИЭ
   const gridFactor = country.carbonIntensity * (1 - customRenew / 100) + 25 * (customRenew / 100);
   const co2Tons = (kwh * gridFactor) / 1_000_000;
   const gj = kwh * 0.0036;
@@ -88,6 +133,10 @@ function runFootprintCalc(saveToStorage = true) {
   document.getElementById('res-toe').textContent = `${formatNumber(toe, 2)} т н.э.`;
   document.getElementById('res-vs-world').textContent =
     `${diffPct > 0 ? '+' : ''}${formatNumber(diffPct, 1)}% к среднемировому уровню (${formatNumber(worldAvgCo2, 2)} т)`;
+
+  lastResultText = `ЭнергоАтлас | Страна: ${country.name} (${country.iso}) | Расход: ${formatNumber(kwh)} кВт·ч/год | Свои ВИЭ: ${customRenew}% | Выбросы: ${formatNumber(co2Tons, 2)} т CO₂ | Эквивалент: ${formatNumber(gj, 2)} ГДж / ${formatNumber(toe, 2)} т н.э.`;
+
+  renderBreakdownChart(country, customRenew);
 
   if (saveToStorage) {
     const history = storage.getCalcHistory();
@@ -115,11 +164,11 @@ function renderScenarioChart() {
   const renewSeries = [];
   const nuclearSeries = [];
 
-  let fossil = 140230;
-  let coal = 45570;
-  let oilGas = 94660;
-  let renew = 24790;
-  const nuclear = 7020;
+  let coal = 45319;
+  let oilGas = 94990;
+  let renew = 25253;
+  const nuclear = 6677;
+  let fossil = coal + oilGas;
 
   for (let y = 2023; y <= 2035; y += 1) {
     years.push(String(y));
@@ -195,18 +244,63 @@ async function init() {
     countries = data.countries;
 
     const select = document.getElementById('calc-country');
-    countries.forEach((c) => {
+    const featuredIsos = ['RUS', 'MDA', 'BLR', 'UKR', 'KAZ', 'CHN', 'USA', 'IND', 'DEU', 'FRA', 'NOR', 'ISL', 'BRA', 'JPN', 'GBR'];
+
+    const grpPopular = document.createElement('optgroup');
+    grpPopular.label = 'Ключевые и популярные страны';
+    featuredIsos.forEach((iso) => {
+      const c = countries.find((x) => x.iso === iso);
+      if (!c) return;
       const opt = document.createElement('option');
       opt.value = c.iso;
       opt.textContent = `${c.name} (${c.carbonIntensity} г CO₂/кВт·ч)`;
       if (c.iso === 'RUS') opt.selected = true;
-      select.appendChild(opt);
+      grpPopular.appendChild(opt);
     });
+    select.appendChild(grpPopular);
+
+    const grpAll = document.createElement('optgroup');
+    grpAll.label = `Все страны мира (${countries.length}, А–Я)`;
+    [...countries]
+      .sort((a, b) => a.name.localeCompare(b.name, 'ru'))
+      .forEach((c) => {
+        const opt = document.createElement('option');
+        opt.value = c.iso;
+        opt.textContent = `${c.name} (${c.iso} · ${c.carbonIntensity} г CO₂/кВт·ч)`;
+        grpAll.appendChild(opt);
+      });
+    select.appendChild(grpAll);
 
     document.getElementById('footprint-form').addEventListener('submit', (e) => {
       e.preventDefault();
       runFootprintCalc(true);
     });
+
+    select.addEventListener('change', () => runFootprintCalc(false));
+
+    const clearBtn = document.getElementById('clear-history-btn');
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        storage.setCalcHistory([]);
+        renderHistory();
+      });
+    }
+
+    const copyBtn = document.getElementById('copy-result-btn');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', async () => {
+        if (!lastResultText) return;
+        try {
+          await navigator.clipboard.writeText(lastResultText);
+          copyBtn.textContent = '✓ Скопировано';
+          setTimeout(() => {
+            copyBtn.textContent = 'Копировать отчёт';
+          }, 1800);
+        } catch {
+          copyBtn.textContent = 'Недоступно';
+        }
+      });
+    }
 
     document.getElementById('sim-renew-growth').addEventListener('input', renderScenarioChart);
     document.getElementById('sim-coal-drop').addEventListener('input', renderScenarioChart);
@@ -214,7 +308,10 @@ async function init() {
     runFootprintCalc(false);
     renderHistory();
     renderScenarioChart();
-    window.addEventListener('energyscope:themechange', renderScenarioChart);
+    window.addEventListener('energyscope:themechange', () => {
+      renderScenarioChart();
+      runFootprintCalc(false);
+    });
   } catch (err) {
     console.error(err);
   }

@@ -1,0 +1,20 @@
+.data-table__country-btn {
+  border: none;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  color: var(--color-text);
+  cursor: pointer;
+  text-align: left;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  transition: color var(--transition);
+}
+
+.data-table__country-btn:hover,
+.data-table__country-btn:focus-visible {
+  color: var(--color-accent);
+  text-decoration: underline;
+  outline: none;
+}

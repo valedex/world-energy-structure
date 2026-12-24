@@ -49,9 +49,9 @@
         <h2 class="section__title" id="meta-kpi-heading" style="margin-bottom:20px;">Параметры витрины данных</h2>
         <div class="kpi-grid">
           <article class="kpi-card">
-            <span class="kpi-card__label">Исходный CSV (Kaggle)</span>
-            <strong class="kpi-card__value">22 012 × 129</strong>
-            <span class="kpi-card__delta">~14,5 МБ (1900–2023 гг.)</span>
+            <span class="kpi-card__label">Исходный CSV (OWID/Kaggle)</span>
+            <strong class="kpi-card__value" id="meta-raw">23 377 × 130</strong>
+            <span class="kpi-card__delta">~9,2 МБ (1900–2024 гг.)</span>
           </article>
           <article class="kpi-card">
             <span class="kpi-card__label">Годовых срезов</span>
@@ -59,14 +59,14 @@
             <span class="kpi-card__delta">Период 2000–2023 гг.</span>
           </article>
           <article class="kpi-card">
-            <span class="kpi-card__label">Отобрано стран</span>
-            <strong class="kpi-card__value" id="meta-countries">35</strong>
-            <span class="kpi-card__delta">Валидный 3-буквенный ISO</span>
+            <span class="kpi-card__label">Стран и территорий</span>
+            <strong class="kpi-card__value" id="meta-countries">210</strong>
+            <span class="kpi-card__delta">79 первичный EI + 131 Ember</span>
           </article>
           <article class="kpi-card">
             <span class="kpi-card__label">Охват мирового спроса</span>
-            <strong class="kpi-card__value" id="meta-coverage">~89%</strong>
-            <span class="kpi-card__delta">Оптимизированный JSON (~22 КБ)</span>
+            <strong class="kpi-card__value" id="meta-coverage">99,4%</strong>
+            <span class="kpi-card__delta">Оптимизированный JSON (~122 КБ)</span>
           </article>
         </div>
       </div>
@@ -76,14 +76,14 @@
       <div class="page__container">
         <article class="prose">
           <h2 id="pipeline-heading">Конвейер предобработки датасета в Google Colab</h2>
-          <p>В качестве исходного массива данных выбран открытый набор <strong>World Energy Consumption</strong> с платформы Kaggle (составлен на основе агрегированных баз <em>Our World in Data</em>, <em>Energy Institute Statistical Review of World Energy</em> и <em>Ember</em>). Исходный файл <code>World Energy Consumption.csv</code> содержит более 22 тысяч строк и 129 столбцов объёмом около 14,5 МБ, что делает его прямую загрузку в клиентский браузер неэффективной и избыточной для статического хостинга GitHub Pages.</p>
+          <p>В качестве исходного массива данных выбран открытый набор <strong>World Energy Consumption</strong> с платформы Kaggle / <em>Our World in Data</em> (составлен на основе баз <em>Energy Institute Statistical Review of World Energy</em>, <em>EIA</em> и <em>Ember</em>). Исходный файл <code>owid-energy-data.csv</code> (<code>World Energy Consumption.csv</code>) содержит 23 377 строк и 130 столбцов объёмом 9,2 МБ, что делает его прямую загрузку в клиентский браузер неэффективной для статического хостинга GitHub Pages.</p>
           <p>Для трансформации данных в облачной среде <strong>Google Colab</strong> (Python 3.10, библиотеки <code>pandas</code> и <code>numpy</code>) реализован воспроизводимый скрипт предобработки (<code>colab/energy_preprocessing.ipynb</code>), выполняющий пять последовательных операций:</p>
           <ol>
-            <li><strong>Отбор атрибутов:</strong> из 129 исходных признаков отобраны 20 ключевых показателей (идентификаторы <code>iso_code</code>, <code>country</code>, <code>year</code>, макропараметры <code>population</code>, <code>gdp</code> и объёмы потребления по 8 видам энергоресурсов).</li>
-            <li><strong>Фильтрация временного горизонта:</strong> ограничение выборки интервалом 2000–2023 гг., поскольку статистика по ветровой и солнечной генерации за более ранние десятилетия фрагментарна и не отражает современный энергопереход.</li>
-            <li><strong>Разделение сущностей:</strong> в исходной таблице вперемешку присутствуют государства, континенты и доходные группы Всемирного банка. С помощью валидации 3-буквенного кода ISO (исключая префиксы <code>OWID_*</code>) выделены суверенные государства, а глобальные и макрорегиональные агрегаты вынесены в отдельные файлы.</li>
-            <li><strong>Обработка пропусков и расчёт производных метрик:</strong> пропуски (<code>NaN</code>) по новым видам ВИЭ при наличии валидного общего энергопотребления заменены нулями; рассчитаны доли ископаемого топлива, ВИЭ, низкоуглеродной генерации, темпы прироста к 2015 г. и доминирующий источник.</li>
-            <li><strong>Компактная сериализация в JSON:</strong> данные разбиты на четыре специализированных файла (<code>global-trends.json</code>, <code>countries.json</code>, <code>regions.json</code>, <code>sources.json</code>) суммарным объёмом около 22 КБ — уменьшение трафика более чем в 650 раз.</li>
+            <li><strong>Отбор атрибутов:</strong> из 130 исходных признаков отобраны 23 ключевых показателя (идентификаторы <code>iso_code</code>, <code>country</code>, <code>year</code>, население, объёмы и доли по 8 видам энергоресурсов, углеродоёмкость генерации).</li>
+            <li><strong>Фильтрация временного горизонта:</strong> ограничение выборки интервалом 2000–2023 гг., поскольку за 2023 год доступна полная статистика по всем 210 странам и территориям мира, тогда как предварительные ряды 2024 года охватывают лишь 79 экономик.</li>
+            <li><strong>Разделение сущностей и локализация:</strong> в исходной таблице вперемешку присутствуют государства, континенты и доходные группы Всемирного банка. С помощью валидации 3-буквенного кода ISO (исключая <code>OWID_*</code>, Антарктиду и упразднённые территории) выделены 210 стран и территорий (99,4% мирового энергопотребления), а глобальный ряд <code>World</code> и 7 макрорегионов Energy Institute вынесены в отдельные файлы.</li>
+            <li><strong>Объединение источников и расчёт метрик:</strong> для 79 крупнейших стран используется полный первичный баланс Energy Institute (<code>dataScope: "primary"</code>), а для остальных 131 страны к реальному объёму первичной энергии OWID/EIA добавляется структура электрогенерации Ember (<code>dataScope: "elec"</code>); дополнительно рассчитаны динамика 2015–2023 гг. и доминирующий источник.</li>
+            <li><strong>Компактная сериализация в JSON:</strong> данные разбиты на четыре файла (<code>global-trends.json</code>, <code>countries.json</code>, <code>regions.json</code>, <code>sources.json</code>) суммарным объёмом ~122 КБ — уменьшение объёма данных более чем в 75 раз.</li>
           </ol>
 
           <h3>Глоссарий ключевых терминов энергетической статистики</h3>

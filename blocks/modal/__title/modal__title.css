@@ -1,0 +1,6 @@
+.modal__title {
+  margin: 0 0 4px;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--color-text);
+}

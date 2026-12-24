@@ -4,11 +4,15 @@ import { initCommonUI, getChartColors } from './ui.js';
 
 let allCountries = [];
 let state = {
+  onlyBookmarked: false,
+  onlyPrimary: false,
   ...storage.getCountryFilters(),
   page: 1,
 };
 let bookmarks = storage.getBookmarks();
 let compareChart = null;
+let detailChart = null;
+let activeModalCountry = null;
 
 function getFilteredAndSorted() {
   const query = state.search.trim().toLowerCase();
@@ -16,11 +20,21 @@ function getFilteredAndSorted() {
     const matchesQuery =
       !query ||
       c.name.toLowerCase().includes(query) ||
+      (c.nameEn && c.nameEn.toLowerCase().includes(query)) ||
       c.iso.toLowerCase().includes(query);
     const matchesRegion = state.region === 'all' || c.region === state.region;
     const matchesSource = state.source === 'all' || c.dominantSource === state.source;
     const matchesRenew = c.renewablesShare >= Number(state.minRenewables);
-    return matchesQuery && matchesRegion && matchesSource && matchesRenew;
+    const matchesBookmarked = !state.onlyBookmarked || bookmarks.includes(c.iso);
+    const matchesPrimary = !state.onlyPrimary || c.dataScope === 'primary';
+    return (
+      matchesQuery &&
+      matchesRegion &&
+      matchesSource &&
+      matchesRenew &&
+      matchesBookmarked &&
+      matchesPrimary
+    );
   });
 
   filtered.sort((a, b) => {
@@ -33,6 +47,20 @@ function getFilteredAndSorted() {
   });
 
   return filtered;
+}
+
+function buildPageSequence(current, total) {
+  if (total <= 7) {
+    return Array.from({ length: total }, (_, i) => i + 1);
+  }
+  const pages = [1];
+  if (current > 3) pages.push('…');
+  const start = Math.max(2, current - 1);
+  const end = Math.min(total - 1, current + 1);
+  for (let p = start; p <= end; p += 1) pages.push(p);
+  if (current < total - 2) pages.push('…');
+  pages.push(total);
+  return pages;
 }
 
 function renderTable() {
@@ -50,6 +78,13 @@ function renderTable() {
     tbody.innerHTML = pageItems
       .map((c) => {
         const isPinned = bookmarks.includes(c.iso);
+        const totalStr = c.totalTwh >= 100 ? formatNumber(Math.round(c.totalTwh)) : formatNumber(c.totalTwh, 1);
+        const badgeType =
+          c.renewablesShare >= 20
+            ? 'badge_type_renewable'
+            : c.dominantSource === 'Атомная энергия'
+              ? 'badge_type_nuclear'
+              : 'badge_type_fossil';
         return `
         <tr class="data-table__row">
           <td class="data-table__cell">
@@ -57,32 +92,40 @@ function renderTable() {
               ${isPinned ? '★' : '☆'}
             </button>
           </td>
-          <td class="data-table__cell"><strong>${c.name}</strong> <span style="color:var(--color-text-light)">(${c.iso})</span></td>
+          <td class="data-table__cell">
+            <button type="button" class="data-table__country-btn" data-detail="${c.iso}" title="Открыть подробный энергопрофиль страны">
+              <strong>${c.name}</strong>
+              <span style="color:var(--color-text-light); font-size:0.84rem;">(${c.iso})</span>
+            </button>
+          </td>
           <td class="data-table__cell">${c.region}</td>
-          <td class="data-table__cell data-table__cell_num">${formatNumber(c.totalTwh)}</td>
+          <td class="data-table__cell data-table__cell_num">${totalStr}</td>
           <td class="data-table__cell data-table__cell_num">${formatNumber(c.perCapitaKwh)}</td>
           <td class="data-table__cell data-table__cell_num">${formatNumber(c.fossilShare, 1)}%</td>
           <td class="data-table__cell data-table__cell_num"><strong>${formatNumber(c.renewablesShare, 1)}%</strong></td>
-          <td class="data-table__cell"><span class="badge ${c.renewablesShare >= 20 ? 'badge_type_renewable' : 'badge_type_fossil'}">${c.dominantSource}</span></td>
+          <td class="data-table__cell"><span class="badge ${badgeType}">${c.dominantSource}</span></td>
         </tr>`;
       })
       .join('');
   }
 
-  // Пагинация
   document.getElementById('pagination-info').textContent =
     `Показано ${list.length ? start + 1 : 0}–${Math.min(start + state.pageSize, list.length)} из ${list.length} стран (стр. ${state.page} из ${totalPages})`;
 
   const btnBox = document.getElementById('pagination-buttons');
-  const buttonsHtml = [];
-  buttonsHtml.push(
-    `<button type="button" class="button button_size_sm button_variant_secondary" data-page="${state.page - 1}" ${state.page <= 1 ? 'disabled' : ''}>← Назад</button>`
-  );
-  for (let p = 1; p <= totalPages; p += 1) {
-    buttonsHtml.push(
-      `<button type="button" class="button button_size_sm ${p === state.page ? 'button_variant_primary' : 'button_variant_ghost'}" data-page="${p}" aria-current="${p === state.page ? 'page' : 'false'}">${p}</button>`
-    );
-  }
+  const seq = buildPageSequence(state.page, totalPages);
+  const buttonsHtml = [
+    `<button type="button" class="button button_size_sm button_variant_secondary" data-page="${state.page - 1}" ${state.page <= 1 ? 'disabled' : ''}>← Назад</button>`,
+  ];
+  seq.forEach((item) => {
+    if (item === '…') {
+      buttonsHtml.push('<span class="pagination__ellipsis" aria-hidden="true">…</span>');
+    } else {
+      buttonsHtml.push(
+        `<button type="button" class="button button_size_sm ${item === state.page ? 'button_variant_primary' : 'button_variant_ghost'}" data-page="${item}" aria-current="${item === state.page ? 'page' : 'false'}">${item}</button>`
+      );
+    }
+  });
   buttonsHtml.push(
     `<button type="button" class="button button_size_sm button_variant_secondary" data-page="${state.page + 1}" ${state.page >= totalPages ? 'disabled' : ''}>Вперёд →</button>`
   );
@@ -99,6 +142,13 @@ function renderTable() {
       storage.setBookmarks(bookmarks);
       renderTable();
       renderComparisonChart();
+    });
+  });
+
+  tbody.querySelectorAll('[data-detail]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const country = allCountries.find((x) => x.iso === btn.dataset.detail);
+      if (country) openCountryModal(country);
     });
   });
 
@@ -162,12 +212,118 @@ function renderComparisonChart() {
   });
 }
 
+function renderModalChart(c) {
+  const themeColors = getChartColors();
+  const ctx = document.getElementById('modal-country-chart');
+  if (detailChart) detailChart.destroy();
+
+  const entries = [
+    { label: 'Нефть', value: c.oil, color: '#334155' },
+    { label: 'Уголь', value: c.coal, color: '#78350F' },
+    { label: 'Природный газ', value: c.gas, color: '#D97706' },
+    { label: 'Атомная энергия', value: c.nuclear, color: '#7C3AED' },
+    { label: 'Гидроэнергия', value: c.hydro, color: '#0284C7' },
+    { label: 'Ветер', value: c.wind, color: '#0D9488' },
+    { label: 'Солнце', value: c.solar, color: '#F59E0B' },
+    { label: 'Био и прочие ВИЭ', value: c.other_renewables, color: '#16A34A' },
+  ].filter((e) => e.value > 0);
+
+  const fallbackEntries = entries.length
+    ? entries
+    : [
+        { label: 'Ископаемое топливо (%)', value: c.fossilShare, color: '#475569' },
+        { label: 'ВИЭ (%)', value: c.renewablesShare, color: '#0D9488' },
+      ];
+
+  detailChart = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: fallbackEntries.map((e) => e.label),
+      datasets: [
+        {
+          data: fallbackEntries.map((e) => e.value),
+          backgroundColor: fallbackEntries.map((e) => e.color),
+          borderWidth: 2,
+          borderColor: '#ffffff',
+        },
+      ],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'right', labels: { color: themeColors.text, boxWidth: 12 } },
+      },
+    },
+  });
+}
+
+function openCountryModal(c) {
+  activeModalCountry = c;
+  const modal = document.getElementById('country-modal');
+  document.getElementById('modal-country-title').textContent = `${c.name} (${c.iso})`;
+  document.getElementById('modal-country-sub').textContent =
+    `${c.region} · ${c.nameEn} · Население: ${formatNumber(c.population, 2)} млн`;
+
+  document.getElementById('modal-total').textContent =
+    `${c.totalTwh >= 100 ? formatNumber(Math.round(c.totalTwh)) : formatNumber(c.totalTwh, 1)} ТВт·ч`;
+  document.getElementById('modal-percap').textContent = `${formatNumber(c.perCapitaKwh)} кВт·ч`;
+  document.getElementById('modal-ci').textContent = `${formatNumber(c.carbonIntensity)} г/кВт·ч`;
+  document.getElementById('modal-change').textContent =
+    `${c.change2015 > 0 ? '+' : ''}${formatNumber(c.change2015, 1)}% к 2015 г.`;
+  document.getElementById('modal-scope-note').textContent =
+    c.dataScope === 'primary'
+      ? 'Источник структуры: полный первичный энергобаланс Energy Institute Statistical Review (2023 г.).'
+      : 'Источник структуры: общий объём первичной энергии OWID/EIA (2023 г.), разложение по источникам приведено по балансу электрогенерации Ember.';
+
+  modal.classList.add('modal_open');
+  modal.setAttribute('aria-hidden', 'false');
+  renderModalChart(c);
+  document.getElementById('modal-close-btn').focus();
+}
+
+function closeCountryModal() {
+  const modal = document.getElementById('country-modal');
+  modal.classList.remove('modal_open');
+  modal.setAttribute('aria-hidden', 'true');
+  activeModalCountry = null;
+}
+
+function exportFilteredCsv() {
+  const list = getFilteredAndSorted();
+  const header = ['ISO', 'Страна', 'Страна (EN)', 'Макрорегион', 'Всего (ТВт·ч)', 'На душу (кВт·ч)', 'Ископаемые (%)', 'ВИЭ (%)', 'CO2 (г/кВт·ч)', 'Главный ресурс'];
+  const rows = list.map((c) => [
+    c.iso,
+    `"${c.name}"`,
+    `"${c.nameEn || ''}"`,
+    `"${c.region}"`,
+    c.totalTwh,
+    c.perCapitaKwh,
+    c.fossilShare,
+    c.renewablesShare,
+    c.carbonIntensity,
+    `"${c.dominantSource}"`,
+  ]);
+  const csv = '\uFEFF' + [header.join(';'), ...rows.map((r) => r.join(';'))].join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `energoatlas_countries_${list.length}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
 function syncFilterControls() {
   document.getElementById('filter-search').value = state.search;
   document.getElementById('filter-region').value = state.region;
   document.getElementById('filter-source').value = state.source;
   document.getElementById('filter-renew').value = state.minRenewables;
   document.getElementById('filter-renew-val').textContent = `${state.minRenewables}%`;
+  document.getElementById('filter-bookmarked').checked = Boolean(state.onlyBookmarked);
+  document.getElementById('filter-primary').checked = Boolean(state.onlyPrimary);
   document.getElementById('page-size').value = String(state.pageSize);
 }
 
@@ -177,6 +333,8 @@ function persistFilters() {
     region: state.region,
     source: state.source,
     minRenewables: state.minRenewables,
+    onlyBookmarked: state.onlyBookmarked,
+    onlyPrimary: state.onlyPrimary,
     sortBy: state.sortBy,
     sortDir: state.sortDir,
     pageSize: state.pageSize,
@@ -189,7 +347,11 @@ async function init() {
     const data = await fetchJson('./data/countries.json');
     allCountries = data.countries;
 
-    // Заполнение выпадающего списка регионов
+    const badgeEl = document.getElementById('countries-hero-badge');
+    if (badgeEl) {
+      badgeEl.textContent = `Срез ${data.year} года · ${data.totalCount} стран и территорий · Покрытие ${formatNumber(data.coveragePct, 1)}% мира`;
+    }
+
     const regions = [...new Set(allCountries.map((c) => c.region))];
     const regionSelect = document.getElementById('filter-region');
     regions.forEach((r) => {
@@ -232,6 +394,20 @@ async function init() {
       renderTable();
     });
 
+    document.getElementById('filter-bookmarked').addEventListener('change', (e) => {
+      state.onlyBookmarked = e.target.checked;
+      state.page = 1;
+      persistFilters();
+      renderTable();
+    });
+
+    document.getElementById('filter-primary').addEventListener('change', (e) => {
+      state.onlyPrimary = e.target.checked;
+      state.page = 1;
+      persistFilters();
+      renderTable();
+    });
+
     document.getElementById('page-size').addEventListener('change', (e) => {
       state.pageSize = Number(e.target.value);
       state.page = 1;
@@ -239,12 +415,16 @@ async function init() {
       renderTable();
     });
 
+    document.getElementById('export-csv').addEventListener('click', exportFilteredCsv);
+
     document.getElementById('reset-filters').addEventListener('click', () => {
       state = {
         search: '',
         region: 'all',
         source: 'all',
         minRenewables: 0,
+        onlyBookmarked: false,
+        onlyPrimary: false,
         sortBy: 'totalTwh',
         sortDir: 'desc',
         pageSize: 10,
@@ -269,7 +449,18 @@ async function init() {
       });
     });
 
-    window.addEventListener('energyscope:themechange', renderComparisonChart);
+    document.getElementById('modal-close-btn').addEventListener('click', closeCountryModal);
+    document.getElementById('country-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'country-modal') closeCountryModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && activeModalCountry) closeCountryModal();
+    });
+
+    window.addEventListener('energyscope:themechange', () => {
+      renderComparisonChart();
+      if (activeModalCountry) renderModalChart(activeModalCountry);
+    });
   } catch (err) {
     console.error(err);
   }

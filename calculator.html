@@ -79,14 +79,23 @@
           </div>
 
           <div class="card" aria-live="polite">
-            <h3 class="card__title">Результаты расчёта</h3>
+            <div class="card__top">
+              <h3 class="card__title">Результаты расчёта</h3>
+              <button class="button button_size_sm button_variant_secondary" id="copy-result-btn" type="button">Копировать отчёт</button>
+            </div>
             <div class="card__metrics" style="border-top:none; padding-top:0; margin-top:0;">
               <div><span class="card__metric-label">Годовой углеродный след</span><span class="card__metric-value" id="res-co2" style="font-size:1.35rem; color:var(--color-accent);">—</span></div>
               <div><span class="card__metric-label">Энергия в гигаджоулях</span><span class="card__metric-value" id="res-gj" style="font-size:1.35rem;">—</span></div>
               <div><span class="card__metric-label">Нефтяной эквивалент</span><span class="card__metric-value" id="res-toe" style="font-size:1.15rem;">—</span></div>
               <div><span class="card__metric-label">Отклонение от мира</span><span class="card__metric-value" id="res-vs-world" style="font-size:0.92rem;">—</span></div>
             </div>
-            <h3 class="card__title" style="margin-top:12px;">История сохранённых расчётов</h3>
+            <div class="modal__chart-wrap" style="height:190px;">
+              <canvas id="calc-breakdown-chart" aria-label="Структура потребляемой энергии по источникам"></canvas>
+            </div>
+            <div class="card__top" style="margin-top:6px;">
+              <h3 class="card__title">История сохранённых расчётов</h3>
+              <button class="button button_size_sm button_variant_ghost" id="clear-history-btn" type="button" hidden>Очистить всё</button>
+            </div>
             <div id="calc-history" style="display:flex; flex-direction:column; gap:10px;"></div>
           </div>
         </div>
@@ -123,7 +132,7 @@
       <div class="page__container">
         <article class="prose">
           <h2 id="calc-method-heading">Методика клиентских расчётов и переводные коэффициенты</h2>
-          <p>В энергетической экономике и корпоративной ESG-отчётности (Scope 2 — косвенные энергетические выбросы) для оценки воздействия объекта на климат используются национальные коэффициенты углеродной интенсивности энергосистемы (г CO₂ на кВт·ч). Калькулятор «ЭнергоАтлас» подгружает фактические страновые коэффициенты напрямую из файла <code>data/countries.json</code>: например, для Франции показатель составляет 58 г/кВт·ч, для России — 370 г/кВт·ч, для США — 385 г/кВт·ч, а для Индии — 705 г/кВт·ч.</p>
+          <p>В энергетической экономике и корпоративной ESG-отчётности (Scope 2 — косвенные энергетические выбросы) для оценки воздействия объекта на климат используются национальные коэффициенты углеродной интенсивности энергосистемы (г CO₂ на кВт·ч). Калькулятор «ЭнергоАтлас» подгружает фактические страновые коэффициенты напрямую из файла <code>data/countries.json</code> по всем 210 странам и территориям мира: например, для Исландии показатель составляет 28 г/кВт·ч, для Франции — 53 г/кВт·ч, для США — 393 г/кВт·ч, для России — 443 г/кВт·ч, а для Молдовы — 643 г/кВт·ч.</p>
           <p>Если организация или домохозяйство использует собственную солнечную генерацию либо закупает зелёные сертификаты, итоговый коэффициент пересчитывается по взвешенной формуле с учётом медианного следа ВИЭ (25 г CO₂/кВт·ч). Дополнительно калькулятор выполняет перевод электрических единиц в международные тепловые эквиваленты согласно стандартам Международного энергетического агентства (МЭА): <code>1 000 кВт·ч = 3,6 ГДж = 0,086 т н.э.</code> (тонны нефтяного эквивалента). Сравнение со среднемировым уровнем выполняется относительно глобального ориентира 436 г CO₂/кВт·ч.</p>
           <p>Симулятор энергоперехода позволяет интерактивно проверить гипотезы декарбонизации на горизонте 2023–2035 годов: задавая темп ежегодного прироста возобновляемых источников и темп вывода угольных мощностей, пользователь видит, при каких параметрах доля ВИЭ способна превысить 35–40% мирового первичного энергобаланса.</p>
         </article>
