@@ -1,0 +1,4 @@
+.kpi-card__delta_trend_warn {
+  color: var(--color-amber);
+  font-weight: 600;
+}

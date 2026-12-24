@@ -1,0 +1,18 @@
+.header__link {
+  display: inline-block;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  color: var(--color-text-muted);
+  font-size: 0.92rem;
+  font-weight: 500;
+  transition: background-color var(--transition), color var(--transition);
+  white-space: nowrap;
+}
+
+.header__link:hover,
+.header__link:focus-visible {
+  color: var(--color-text);
+  background-color: var(--color-surface-alt);
+  outline: none;
+}

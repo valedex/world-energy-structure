@@ -1,0 +1,17 @@
+.data-table__sort-btn {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.data-table__sort-btn:hover {
+  color: var(--color-accent);
+}

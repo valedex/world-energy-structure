@@ -1,0 +1,5 @@
+.form__error {
+  min-height: 18px;
+  font-size: 0.82rem;
+  color: var(--color-danger);
+}

@@ -1,0 +1,4 @@
+.kpi-card__delta_trend_positive {
+  color: var(--color-success);
+  font-weight: 600;
+}

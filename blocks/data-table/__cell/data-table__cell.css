@@ -1,0 +1,5 @@
+.data-table__cell {
+  padding: 12px 14px;
+  color: var(--color-text);
+  vertical-align: middle;
+}

@@ -1,0 +1,4 @@
+.badge_type_renewable {
+  background-color: var(--color-accent-soft);
+  color: var(--color-accent);
+}

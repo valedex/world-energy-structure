@@ -1,0 +1,5 @@
+.data-table__cell_num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

@@ -1,0 +1,13 @@
+.hero__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background-color: rgba(20, 184, 166, 0.2);
+  border: 1px solid rgba(45, 212, 191, 0.4);
+  color: #99f6e4;
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin-bottom: 16px;
+}

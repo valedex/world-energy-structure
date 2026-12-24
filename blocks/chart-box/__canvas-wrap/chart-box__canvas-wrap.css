@@ -1,0 +1,11 @@
+.chart-box__canvas-wrap {
+  position: relative;
+  width: 100%;
+  height: 390px;
+}
+
+@media (max-width: 640px) {
+  .chart-box__canvas-wrap {
+    height: 300px;
+  }
+}

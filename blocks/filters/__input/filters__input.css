@@ -1,0 +1,15 @@
+.filters__input {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 0.92rem;
+}
+
+.filters__input:focus {
+  outline: 2px solid var(--color-accent);
+  border-color: var(--color-accent);
+}

@@ -1,0 +1,22 @@
+.page_theme_dark {
+  --color-bg: #0b1120;
+  --color-surface: #131c31;
+  --color-surface-alt: #1e293b;
+  --color-border: #273449;
+  --color-border-strong: #3b4c68;
+  --color-text: #f1f5f9;
+  --color-text-muted: #cbd5e1;
+  --color-text-light: #94a3b8;
+  --color-primary: #38bdf8;
+  --color-primary-hover: #7dd3fc;
+  --color-accent: #14b8a6;
+  --color-accent-soft: rgba(20, 184, 166, 0.16);
+  --color-amber: #fbbf24;
+  --color-amber-soft: rgba(251, 191, 36, 0.16);
+  --color-danger: #f87171;
+  --color-danger-soft: rgba(248, 113, 113, 0.16);
+  --color-success: #4ade80;
+  --color-success-soft: rgba(74, 222, 128, 0.16);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 10px 25px -5px rgba(0, 0, 0, 0.45);
+}

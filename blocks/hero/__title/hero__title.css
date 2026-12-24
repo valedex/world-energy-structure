@@ -1,0 +1,9 @@
+.hero__title {
+  margin: 0 0 14px;
+  font-size: clamp(1.45rem, 3.2vw, 2.65rem);
+  line-height: 1.18;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+  overflow-wrap: break-word;
+}

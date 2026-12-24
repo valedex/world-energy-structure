@@ -1,0 +1,5 @@
+.header__link_active {
+  color: var(--color-accent);
+  background-color: var(--color-accent-soft);
+  font-weight: 600;
+}

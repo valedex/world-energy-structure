@@ -1,0 +1,20 @@
+.accordion__trigger {
+  width: 100%;
+  text-align: left;
+  padding: 16px 20px;
+  border: none;
+  background: transparent;
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.accordion__trigger:hover {
+  background-color: var(--color-surface-alt);
+}

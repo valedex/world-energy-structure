@@ -1,0 +1,8 @@
+.button_variant_primary {
+  background-color: var(--color-accent);
+  color: #ffffff;
+}
+
+.button_variant_primary:hover:not(:disabled) {
+  background-color: #0f766e;
+}

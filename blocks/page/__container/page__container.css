@@ -1,0 +1,12 @@
+.page__container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+@media (max-width: 640px) {
+  .page__container {
+    padding: 0 16px;
+  }
+}

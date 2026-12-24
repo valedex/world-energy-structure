@@ -1,0 +1,6 @@
+.card__metric-value {
+  font-family: var(--font-mono);
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--color-text);
+}

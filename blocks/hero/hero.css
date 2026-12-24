@@ -1,0 +1,12 @@
+.hero {
+  background: linear-gradient(135deg, #0f2942 0%, #163a5c 55%, #0d4f5c 100%);
+  color: #f8fafc;
+  padding: 56px 0 48px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+@media (max-width: 768px) {
+  .hero {
+    padding: 40px 0 36px;
+  }
+}

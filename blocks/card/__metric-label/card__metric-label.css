@@ -1,0 +1,5 @@
+.card__metric-label {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--color-text-light);
+}

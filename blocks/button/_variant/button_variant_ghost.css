@@ -1,0 +1,11 @@
+.button_variant_ghost {
+  background-color: transparent;
+  color: var(--color-text-muted);
+  border-color: var(--color-border);
+  padding: 8px 12px;
+}
+
+.button_variant_ghost:hover:not(:disabled) {
+  color: var(--color-text);
+  background-color: var(--color-surface-alt);
+}

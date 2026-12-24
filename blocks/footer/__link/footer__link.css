@@ -1,0 +1,10 @@
+.footer__link {
+  color: #cbd5e1;
+  text-decoration: none;
+  font-size: 0.92rem;
+  transition: color var(--transition);
+}
+
+.footer__link:hover {
+  color: #5eead4;
+}

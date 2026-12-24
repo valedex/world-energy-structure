@@ -1,0 +1,4 @@
+.form__control_invalid {
+  border-color: var(--color-danger);
+  background-color: var(--color-danger-soft);
+}
