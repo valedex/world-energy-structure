@@ -35,6 +35,11 @@
 html {
   scroll-behavior: smooth;
   font-size: 16px;
+  background-color: #0b1120;
+}
+
+html.theme-light {
+  background-color: #f8fafc;
 }
 
 .page {

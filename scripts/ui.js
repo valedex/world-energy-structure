@@ -32,8 +32,10 @@ export function initCommonUI() {
 function applyTheme(theme) {
   if (theme === 'dark') {
     document.body.classList.add('page_theme_dark');
+    document.documentElement.classList.remove('theme-light');
   } else {
     document.body.classList.remove('page_theme_dark');
+    document.documentElement.classList.add('theme-light');
   }
 }
 
